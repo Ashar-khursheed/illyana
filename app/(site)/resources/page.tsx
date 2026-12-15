@@ -15,7 +15,7 @@ export function generateMetadata(): Promise<Metadata> {
 export default async function ResourcesPage() {
   const [home, posts, legal, settings] = await Promise.all([getHome(), getPublishedPosts(), getLegalPages(), getSettings()]);
   const tools = [
-    { href: '/free-audit', tag: 'Free', title: 'Shopify store audit', body: 'A 40-point review of speed, SEO, conversion and tracking — with a walkthrough call.' },
+    { href: '/free-store-audit', tag: 'Free', title: 'Shopify store audit', body: 'A 40-point review of speed, SEO, conversion and tracking — with a walkthrough call.' },
     { href: '/pricing', tag: 'Guide', title: 'Pricing guide', body: 'Starting prices for every service in USD and PKR, with what is included.' },
     { href: '/blog', tag: 'Blog', title: 'Guides & articles', body: 'Practical guides on stores, marketing, SEO and AI for growing businesses.' },
     { href: settings.whatsappLink, tag: 'Chat', title: 'Ask us on WhatsApp', body: `Questions? Message ${settings.whatsappDisplay} — a person replies.` },

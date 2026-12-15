@@ -4,7 +4,7 @@ import { ConfirmButton, PageHead } from '@/components/admin/ui';
 import { currentAdmin } from '@/lib/auth';
 import { getSettings } from '@/lib/data';
 import { query } from '@/lib/db';
-import { addAdmin, changePassword, removeAdmin, saveSettingBlob } from '../../actions';
+import { addAdmin, changePassword, loadBuiltInAction, removeAdmin, saveSettingBlob } from '../../actions';
 
 export const metadata = { title: 'Settings' };
 
@@ -71,6 +71,11 @@ export default async function SettingsAdmin() {
             </ul>
             <p className="ad-muted">These are set as environment variables (locally in .env.local, on Vercel under Settings → Environment Variables).</p>
           </div>
+          <form action={loadBuiltInAction} className="ad-mini">
+            <p className="ad-h3">Load latest built-in content</p>
+            <p className="ad-muted">Replaces all built-in service pages, the home page and the portfolio with the newest copy from the website code. Prices, blog posts, legal pages, settings and services you added yourself are not touched. Your edits to built-in pages will be overwritten.</p>
+            <ConfirmButton className="ad-btn ad-btn--ghost">Load latest content</ConfirmButton>
+          </form>
         </div>
       </div>
     </>

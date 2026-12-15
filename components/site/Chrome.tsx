@@ -1,26 +1,29 @@
 import { getLegalPages, getServices, getSettings } from '@/lib/data';
 import { serviceMenu } from '@/lib/landings';
+import { LOCATION_LINE, POSITIONING } from '@/lib/site';
 import { LegalButtons } from './LegalButtons';
 import { MegaNav, MenuGroup } from './MegaNav';
 
 /** Header + footer shared by every public page. Both read the live services and settings. */
 
 export async function SiteHeader({ path = '' }: { path?: string }) {
-  const services = await getServices();
+  const [services, settings] = await Promise.all([getServices(), getSettings()]);
   const menu: MenuGroup[] = serviceMenu(services).map(g => ({
-    id: g.id, name: g.name, tagline: g.tagline,
+    id: g.id, name: g.name, tagline: g.tagline, href: g.id === 'automate' ? '/ai-automation' : undefined,
     items: g.items.map(s => ({ slug: s.slug, nav: s.nav, short: s.short, fromId: s.packages[0]?.id })),
   }));
-  return <MegaNav menu={menu} path={path} />;
+  return <MegaNav menu={menu} path={path} whatsapp={{ link: settings.whatsappLink, display: settings.whatsappDisplay }} />;
 }
 
 const COMPANY = [
   { href: '/work', label: 'Work' },
+  { href: '/case-studies', label: 'Case studies' },
   { href: '/pricing', label: 'Pricing' },
   { href: '/about', label: 'About' },
   { href: '/blog', label: 'Blog' },
   { href: '/resources', label: 'Resources' },
-  { href: '/free-audit', label: 'Free audit' },
+  { href: '/free-store-audit', label: 'Free audit' },
+  { href: '/contact', label: 'Contact' },
 ];
 
 export async function SiteFooter() {
@@ -32,12 +35,12 @@ export async function SiteFooter() {
       <div className="sf-top">
         <div className="sf-brand">
           <p className="sf-lead">Build. Grow. Operate. <em className="serif">Automate.</em></p>
-          <p className="sf-about">A 360° e-commerce and technology company — one accountable team for the whole digital side of your business.</p>
+          <p className="sf-about">{POSITIONING}</p>
           <ul className="sf-contact">
             <li><span className="mono">Email</span><a href={`mailto:${settings.email}`}>{settings.email}</a></li>
             <li><span className="mono">WhatsApp</span><a href={settings.whatsappLink} target="_blank" rel="noopener noreferrer">{settings.whatsappDisplay}</a>
               {settings.whatsapp2Display && <><br /><a href={settings.whatsapp2Link || '#'} target="_blank" rel="noopener noreferrer">{settings.whatsapp2Display}</a></>}</li>
-            <li><span className="mono">Office</span><address>{settings.address}</address></li>
+            <li><span className="mono">Where</span><span>{LOCATION_LINE}</span></li>
           </ul>
           {social.length > 0 && (
             <ul className="sf-social">
@@ -48,7 +51,10 @@ export async function SiteFooter() {
         {serviceMenu(services).map(g => (
           <nav key={g.id} className="sf-col" aria-label={g.name}>
             <p className="mono">{g.name}</p>
-            <ul>{g.items.map(s => <li key={s.slug}><a href={`/${s.slug}`}>{s.nav}</a></li>)}</ul>
+            <ul>
+              {g.id === 'automate' && <li><a href="/ai-automation">AI &amp; Automation</a></li>}
+              {g.items.map(s => <li key={s.slug}><a href={`/${s.slug}`}>{s.nav}</a></li>)}
+            </ul>
           </nav>
         ))}
         <nav className="sf-col" aria-label="Company">

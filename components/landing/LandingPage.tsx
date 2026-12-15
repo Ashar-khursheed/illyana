@@ -1,4 +1,4 @@
-import { getCatalog, getSettings } from '@/lib/data';
+import { getCatalog, getServices, getSettings } from '@/lib/data';
 import { CatalogItem } from '@/lib/catalog';
 import { stats } from '@/lib/content';
 import type { Landing } from '@/lib/landing-types';
@@ -9,6 +9,14 @@ import { PageShell } from '../site/PageShell';
 import { HeroVisual, Showcase } from './Showcases';
 
 const pad = (n: number) => String(n).padStart(2, '0');
+
+// Monthly services promise different things from build projects (no code warranty, no lock-in).
+const MONTHLY_STATS = [
+  { value: 100, unit: '%', label: 'Ad accounts, pages and data stay in your name' },
+  { value: 7, unit: 'd', label: 'A report every week, straight from the platforms' },
+  { value: 30, unit: 'd', label: 'Notice to cancel. Month-to-month, no lock-in' },
+  { value: 4, unit: 'h', label: 'Target first response on business days' },
+];
 
 function LandingSchema({ l, items }: { l: Landing; items: CatalogItem[] }) {
   const url = `${site.url}/${l.slug}`;
@@ -33,7 +41,7 @@ function LandingSchema({ l, items }: { l: Landing; items: CatalogItem[] }) {
       '@id': `${url}#plan`,
       name: l.framework.name,
       description: l.framework.intro,
-      step: l.framework.phases.map((p, i) => ({ '@type': 'HowToStep', position: i + 1, name: `${p.when}: ${p.title}`, text: p.actions.join('. ') })),
+      step: l.framework.phases.map((p, i) => ({ '@type': 'HowToStep', position: i + 1, name: `${p.when}: ${p.title}`, text: p.actions.length ? p.actions.join('. ') : p.title })),
     },
     {
       '@type': 'FAQPage',
@@ -54,7 +62,9 @@ function LandingSchema({ l, items }: { l: Landing; items: CatalogItem[] }) {
 }
 
 export async function LandingPage({ l }: { l: Landing }) {
-  const [catalog, settings] = await Promise.all([getCatalog(), getSettings()]);
+  const [catalog, settings, services] = await Promise.all([getCatalog(), getSettings(), getServices()]);
+  const related = (l.related ?? []).map(s => services.find(x => x.slug === s) ?? (s === 'ai-automation' ? { slug: s, nav: 'AI & Automation', short: 'All our AI services in one place' } : null)).filter(Boolean) as { slug: string; nav: string; short: string }[];
+  const ctaLabel = l.cta.button ?? 'Get my free plan';
   const packs = l.packages.map(p => ({ ...p, item: catalog.find(c => c.id === p.id) })).filter(p => p.item) as (Landing['packages'][number] & { item: CatalogItem })[];
 
   return (
@@ -69,8 +79,8 @@ export async function LandingPage({ l }: { l: Landing }) {
           <h1 className="lp-h1 reveal-up">{l.h1} <em className="serif">{l.h1Accent}</em></h1>
           <p className="lp-sub reveal-up">{l.sub}</p>
           <div className="hero__ctas reveal-up">
-            <a href="#contact" className="btn" data-magnetic>Get my free plan <span className="arrow">→</span></a>
-            <a href="#strategy" className="btn btn--ghost" data-magnetic>See the strategy</a>
+            <a href="#contact" className="btn" data-magnetic>{ctaLabel} <span className="arrow">→</span></a>
+            <a href={settings.whatsappLink} className="btn btn--ghost" target="_blank" rel="noopener noreferrer" data-magnetic>Chat on WhatsApp</a>
           </div>
           <ul className="lp-proof reveal-up">{l.proof.map(p => <li key={p}>{p}</li>)}</ul>
         </div>
@@ -106,8 +116,8 @@ export async function LandingPage({ l }: { l: Landing }) {
             <article key={p.title} className="lp-phase" data-reveal>
               <div className="lp-phase__top"><span className="lp-phase__n">{pad(i + 1)}</span><em className="mono">{p.when}</em></div>
               <h3>{p.title}</h3>
-              <ul>{p.actions.map(a => <li key={a}>{a}</li>)}</ul>
-              <p className="lp-phase__out"><span className="mono">You get</span>{p.deliverable}</p>
+              {p.actions.length > 0 && <ul>{p.actions.map(a => <li key={a}>{a}</li>)}</ul>}
+              {p.deliverable && <p className="lp-phase__out"><span className="mono">You get</span>{p.deliverable}</p>}
             </article>
           ))}
         </div>
@@ -128,6 +138,45 @@ export async function LandingPage({ l }: { l: Landing }) {
           </dl>
         </div>
       </section>
+
+      {/* LISTS · WHO · WHY · NOTES */}
+      {(l.lists?.length || l.who || l.why?.length || l.notes?.length) ? (
+        <section className="section lp-more">
+          {l.lists?.map(list => (
+            <div key={list.title} className="lp-chips" data-reveal>
+              <p className="label mono">{list.title}</p>
+              <ul>{list.items.map(x => <li key={x}>{x}</li>)}</ul>
+            </div>
+          ))}
+          {(l.why?.length || l.who) && (
+            <div className="lp-why">
+              {l.why?.length ? (
+                <div data-reveal>
+                  <p className="label mono">Why <span className="nocase">ilyana</span></p>
+                  <ul className="lp-checks">{l.why.map(w => <li key={w}>{w}</li>)}</ul>
+                </div>
+              ) : null}
+              {l.who && (
+                <div className="lp-who" data-reveal>
+                  <p className="label mono">Who it&apos;s for</p>
+                  <p>{l.who}</p>
+                </div>
+              )}
+            </div>
+          )}
+          {l.notes?.length ? (
+            <div className="lp-notes">
+              {l.notes.map(n => (
+                <article key={n.title} className="lp-note" data-reveal>
+                  <h3>{n.title}</h3>
+                  <p>{n.body}</p>
+                  {n.href && <a href={n.href} className="lp-note__link">{n.link ?? 'Learn more'} <span aria-hidden="true">→</span></a>}
+                </article>
+              ))}
+            </div>
+          ) : null}
+        </section>
+      ) : null}
 
       {/* COMMITMENT */}
       <section className="section lp-stay" id="commitment">
@@ -162,7 +211,7 @@ export async function LandingPage({ l }: { l: Landing }) {
           ))}
         </div>
         <div className="lp-stats">
-          {stats.map(s => <div key={s.label} data-reveal><b>{s.value}{s.unit}</b><span>{s.label}</span></div>)}
+          {(l.group === 'grow' || l.group === 'operate' ? MONTHLY_STATS : stats).map(s => <div key={s.label} data-reveal><b>{s.value}{s.unit}</b><span>{s.label}</span></div>)}
         </div>
       </section>
 
@@ -204,15 +253,30 @@ export async function LandingPage({ l }: { l: Landing }) {
         </div>
       </section>
 
+      {/* RELATED */}
+      {related.length > 0 && (
+        <section className="section lp-related">
+          <p className="label mono" data-reveal>One partner, the full 360°</p>
+          <h2 className="h2 lp-h2s" data-reveal>Related <em className="serif">services.</em></h2>
+          <div className="lp-related__grid">
+            {related.map(r => (
+              <a key={r.slug} href={`/${r.slug}`} className="lp-related__card" data-reveal>
+                <b>{r.nav}</b><span>{r.short}</span><i aria-hidden="true">→</i>
+              </a>
+            ))}
+          </div>
+        </section>
+      )}
+
       {/* CONTACT */}
       <section className="section contact lp-contact" id="contact">
         <div className="lp-head">
-          <p className="label mono" data-reveal>Free plan · no obligation</p>
+          <p className="label mono" data-reveal>{l.form === 'audit' ? 'Free · no obligation' : 'Free plan · no obligation'}</p>
           <h2 className="h2" data-reveal>{l.cta.title}</h2>
           <p className="lp-lede" data-reveal>{l.cta.sub}</p>
         </div>
         <div className="contact__grid">
-          <ContactForm source={`${l.nav} page`} />
+          <ContactForm source={`${l.nav} page`} kind={l.form ?? 'contact'} preselect={l.group} />
           <ContactAside settings={settings} />
         </div>
       </section>
@@ -230,7 +294,7 @@ export function ContactAside({ settings }: { settings: ContactSettings }) {
         <a href={settings.whatsappLink} className="biglink" target="_blank" rel="noopener noreferrer">{settings.whatsappDisplay}</a>
         {settings.whatsapp2Display && <a href={settings.whatsapp2Link || '#'} className="biglink" target="_blank" rel="noopener noreferrer">{settings.whatsapp2Display}</a>}
       </div>
-      <div><span className="mono">Office</span><p>{settings.address}</p></div>
+      <div><span className="mono">Reply time</span><p>A senior lead replies within 4 business hours.</p></div>
       <div><span className="mono">Next step</span><p>A short call → a written proposal with scope, timeline and a fixed price.</p></div>
     </aside>
   );

@@ -1,15 +1,32 @@
 'use client';
 
 import { FormEvent, useEffect, useState } from 'react';
-import { CONTACT_EMAIL, needs } from '@/lib/content';
+import { CONTACT_EMAIL } from '@/lib/content';
+import { useRegion } from './Region';
 
-const PLATFORMS = ['Shopify', 'WooCommerce', 'Custom website', 'Daraz / Amazon', 'Not live yet'];
+const SERVICES = [
+  { id: 'build', label: 'Build' },
+  { id: 'grow', label: 'Grow' },
+  { id: 'operate', label: 'Operate' },
+  { id: 'automate', label: 'Automate' },
+];
+const PLATFORMS = ['Shopify', 'WooCommerce', 'Other'];
+const COUNTRIES = ['United Kingdom', 'United States', 'United Arab Emirates', 'Saudi Arabia', 'Qatar', 'Pakistan', 'Canada', 'Australia', 'Other'];
+const BUDGETS = {
+  global: ['Under $500', '$500 – $1,500', '$1,500 – $5,000', '$5,000+', 'Not sure yet'],
+  pk: ['Under PKR 100,000', 'PKR 100,000 – 300,000', 'PKR 300,000 – 1,000,000', 'PKR 1,000,000+', 'Not sure yet'],
+};
+const SALES = {
+  global: ['Not live yet', 'Under $5,000', '$5,000 – $25,000', '$25,000 – $100,000', '$100,000+'],
+  pk: ['Not live yet', 'Under PKR 1M', 'PKR 1M – 5M', 'PKR 5M – 20M', 'PKR 20M+'],
+};
 
 /**
- * Contact and free-audit form. Posts to /api/lead (saved in Admin → Leads and emailed);
- * if the server cannot store or email it, falls back to opening the visitor's mail app.
+ * Contact and free-audit forms. Posts to /api/lead: the lead is saved in Admin → Leads and emailed
+ * to the team. Only if the server can do neither does it fall back to the visitor's email app.
  */
-export function ContactForm({ source = 'Home page', kind = 'contact' }: { source?: string; kind?: 'contact' | 'audit' }) {
+export function ContactForm({ source = 'Home page', kind = 'contact', preselect }: { source?: string; kind?: 'contact' | 'audit'; preselect?: string }) {
+  const { region } = useRegion();
   const [invalid, setInvalid] = useState<Record<string, boolean>>({});
   const [state, setState] = useState<'idle' | 'sending' | 'sent' | 'error'>('idle');
   // Ad attribution: keep utm_* / gclid / fbclid so every lead shows which campaign it came from.
@@ -24,19 +41,18 @@ export function ContactForm({ source = 'Home page', kind = 'contact' }: { source
     e.preventDefault();
     const d = new FormData(e.currentTarget);
     const get = (k: string) => String(d.get(k) ?? '').trim();
-    const errors = {
-      name: !get('name'),
-      email: !/^\S+@\S+\.\S+$/.test(get('email')),
-      ...(kind === 'audit' ? { website: !get('website') } : { message: !get('message') }),
-    };
+    const errors: Record<string, boolean> = kind === 'audit'
+      ? { name: !get('name'), email: !/^\S+@\S+\.\S+$/.test(get('email')), website: !get('website'), goal: !get('goal') }
+      : { name: !get('name'), email: !/^\S+@\S+\.\S+$/.test(get('email')), phone: get('phone').replace(/\D/g, '').length < 7, message: !get('message'), consent: !d.get('consent') };
     setInvalid(errors);
     if (Object.values(errors).some(Boolean)) return;
 
     const payload = {
       kind, source, campaign, hp: get('hp'),
       name: get('name'), email: get('email'), phone: get('phone'), company: get('company'),
-      website: get('website'), platform: d.getAll('platform').join(', '), goal: get('goal'),
-      needs: d.getAll('need').join(', '), message: get('message'),
+      website: get('website'), country: get('country'), platform: get('platform'), sales: get('sales'),
+      budget: get('budget'), goal: get('goal'), needs: d.getAll('need').join(', '), message: get('message'),
+      consent: d.get('consent') ? 'Agreed to the Privacy Policy' : '',
     };
     setState('sending');
     try {
@@ -54,12 +70,22 @@ export function ContactForm({ source = 'Home page', kind = 'contact' }: { source
     }
   };
 
-  const field = (id: string, label: string, opts: { type?: string; area?: boolean; required?: boolean } = {}) => (
-    <div className={`field${invalid[id] ? ' is-invalid' : ''}`}>
+  const id = (name: string) => `f-${kind}-${name}`;
+  const field = (name: string, label: string, opts: { type?: string; area?: boolean; required?: boolean } = {}) => (
+    <div className={`field${invalid[name] ? ' is-invalid' : ''}`}>
       {opts.area
-        ? <textarea id={`f-${kind}-${id}`} name={id} rows={3} required={opts.required} placeholder=" " />
-        : <input id={`f-${kind}-${id}`} name={id} type={opts.type ?? 'text'} required={opts.required} placeholder=" " />}
-      <label htmlFor={`f-${kind}-${id}`}>{label}</label>
+        ? <textarea id={id(name)} name={name} rows={3} required={opts.required} placeholder=" " />
+        : <input id={id(name)} name={name} type={opts.type ?? 'text'} required={opts.required} placeholder=" " />}
+      <label htmlFor={id(name)}>{label}</label>
+    </div>
+  );
+  const select = (name: string, label: string, options: string[]) => (
+    <div className="field field--select">
+      <select id={id(name)} name={name} defaultValue="">
+        <option value="" disabled>{label}</option>
+        {options.map(o => <option key={o} value={o}>{o}</option>)}
+      </select>
+      <label htmlFor={id(name)} className="field__fixed">{label}</label>
     </div>
   );
 
@@ -67,8 +93,8 @@ export function ContactForm({ source = 'Home page', kind = 'contact' }: { source
     return (
       <div className="form form--done" role="status">
         <span className="form__tick" aria-hidden="true">✓</span>
-        <h3>{kind === 'audit' ? 'Audit request received.' : 'Thanks — we have your message.'}</h3>
-        <p>A senior lead will reply soon on email or WhatsApp. Need us now? Message us on WhatsApp.</p>
+        <h3>Thanks!</h3>
+        <p>{kind === 'audit' ? 'Your audit will be in your inbox within 3 working days.' : 'A senior lead will reply within 4 business hours.'}</p>
         <button type="button" className="btn btn--ghost" onClick={() => setState('idle')}>Send another</button>
       </div>
     );
@@ -77,33 +103,41 @@ export function ContactForm({ source = 'Home page', kind = 'contact' }: { source
   return (
     <form className="form" noValidate onSubmit={onSubmit}>
       <input type="text" name="hp" tabIndex={-1} autoComplete="off" className="form__hp" aria-hidden="true" />
-      {field('name', 'Your name', { required: true })}
+      {field('name', 'Name', { required: true })}
       {field('email', 'Email', { type: 'email', required: true })}
-      {field('phone', 'WhatsApp / phone (optional)', { type: 'tel' })}
       {kind === 'audit' ? (
         <>
-          {field('website', 'Store or website URL', { type: 'url', required: true })}
+          {field('phone', 'WhatsApp (optional)', { type: 'tel' })}
+          {field('website', 'Store URL', { type: 'url', required: true })}
           <fieldset className="chips">
             <legend className="mono">Platform</legend>
-            {PLATFORMS.map(n => <label key={n}><input type="checkbox" name="platform" value={n} /><span>{n}</span></label>)}
+            {PLATFORMS.map(n => <label key={n}><input type="radio" name="platform" value={n} defaultChecked={n === 'Shopify'} /><span>{n}</span></label>)}
           </fieldset>
-          {field('goal', 'What would you like to improve?', { area: true })}
+          {select('sales', 'Monthly sales range (optional)', SALES[region])}
+          {field('goal', 'Biggest problem right now', { area: true, required: true })}
         </>
       ) : (
         <>
-          {field('company', 'Company')}
+          {field('phone', 'WhatsApp number', { type: 'tel', required: true })}
+          {field('company', 'Company / website URL')}
+          {select('country', 'Country', COUNTRIES)}
           <fieldset className="chips">
-            <legend className="mono">I need help with</legend>
-            {needs.map(n => <label key={n}><input type="checkbox" name="need" value={n} /><span>{n}</span></label>)}
+            <legend className="mono">Service needed</legend>
+            {SERVICES.map(n => <label key={n.id}><input type="checkbox" name="need" value={n.label} defaultChecked={n.id === preselect} /><span>{n.label}</span></label>)}
           </fieldset>
-          {field('message', 'Tell us about the project', { area: true, required: true })}
+          {select('budget', 'Monthly budget', BUDGETS[region])}
+          {field('message', 'Message', { area: true, required: true })}
+          <label className={`consent${invalid.consent ? ' is-invalid' : ''}`}>
+            <input type="checkbox" name="consent" value="yes" />
+            <span>I agree to the <a href="/privacy-policy">Privacy Policy</a></span>
+          </label>
         </>
       )}
       <button type="submit" className="btn btn--wide" data-magnetic disabled={state === 'sending'}>
-        {state === 'sending' ? 'Sending…' : kind === 'audit' ? 'Request my free audit' : 'Send brief'} <span className="arrow">→</span>
+        {state === 'sending' ? 'Sending…' : kind === 'audit' ? 'Request my free audit' : 'Send'} <span className="arrow">→</span>
       </button>
       {state === 'error' && <p className="form__err" role="alert">Something went wrong. Please email {CONTACT_EMAIL} or message us on WhatsApp.</p>}
-      <p className="form__note mono">NDA available on request · by sending you agree to our <a href="/privacy-policy">Privacy Policy</a></p>
+      <p className="form__note mono">{kind === 'audit' ? 'No payment details, no obligation.' : 'NDA available on request.'}</p>
     </form>
   );
 }

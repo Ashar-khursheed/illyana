@@ -8,7 +8,7 @@ const MONTHLY_STAY = (headline: string, body: string, ongoing: string): Landing[
     { when: 'Week 1', title: 'Onboarding', body: 'Access through collaborator accounts, processes and checklists agreed.' },
     { when: 'Every week', title: 'Work & updates', body: ongoing },
     { when: 'Every month', title: 'Report & review', body: 'What we did, what changed in sales, and what comes next.' },
-    { when: 'Month 4 onwards', title: 'Month-to-month', body: '3-month minimum, then cancel any time with 30 days notice.' },
+    { when: 'Month 4 onwards', title: 'Month-to-month', body: 'No lock-in: cancel any time with 30 days’ notice.' },
   ],
 });
 
@@ -52,7 +52,7 @@ export const operate: Landing[] = [
       { metric: 'Sales live on time', why: 'Campaigns ready before day one.' },
       { metric: 'Store conversion rate', why: 'A tidy store sells more.' },
     ],
-    stay: MONTHLY_STAY('Your store team, month after month.', 'Store management is ongoing work. Plans start with a 3-month minimum and continue month-to-month.', 'Products listed, prices updated and sales set up on schedule.'),
+    stay: MONTHLY_STAY('Your store team, month after month.', 'Store management is ongoing work. Plans are month-to-month, with no lock-in.', 'Products listed, prices updated and sales set up on schedule.'),
     compare: [
       { them: 'One overloaded employee', us: 'A trained team with quality checks' },
       { them: 'Passwords shared on WhatsApp', us: 'Collaborator access you control' },
@@ -71,7 +71,7 @@ export const operate: Landing[] = [
       { q: 'Which platforms do you manage?', a: 'Shopify first, plus WooCommerce and marketplaces like Daraz on the Pro plan.' },
       { q: 'How many products can you add each month?', a: 'Up to 100 new SKUs on Starter and up to 300 on Pro.' },
       { q: 'Do I need to share my password?', a: 'No. We work through Shopify collaborator access, which you can remove any time.' },
-      { q: 'Is there a minimum term?', a: 'Yes, 3 months, then month-to-month with 30 days notice.' },
+      { q: 'Is there a minimum term?', a: 'No. It is month-to-month, no lock-in; cancel with 30 days’ notice.' },
     ],
     cta: { title: 'Hand over the busywork.', sub: 'Get a free store audit and a plan for running it monthly.' },
   },
@@ -178,7 +178,7 @@ export const operate: Landing[] = [
       { metric: 'Cancellation & late shipment rate', why: 'Health metrics marketplaces watch.' },
       { metric: 'Conversion rate', why: 'Visitors who buy.' },
     ],
-    stay: MONTHLY_STAY('Every campaign, every month.', 'Marketplaces move fast. We stay on it every month with a 3-month minimum, then month-to-month.', 'Listings optimised, campaigns joined and account health checked.'),
+    stay: MONTHLY_STAY('Every campaign, every month.', 'Marketplaces move fast. We stay on it every month, month-to-month with no lock-in.', 'Listings optimised, campaigns joined and account health checked.'),
     compare: [
       { them: 'List and forget', us: 'Campaigns and vouchers every month' },
       { them: 'Health issues found too late', us: 'Daily account health checks' },
@@ -203,7 +203,7 @@ export const operate: Landing[] = [
   },
 
   {
-    slug: 'shopify-store-audit',
+    slug: 'free-store-audit',
     variant: 'marketing',
     group: 'operate',
     nav: 'Shopify Store Audit',
@@ -313,7 +313,7 @@ export const operate: Landing[] = [
       { metric: 'Coverage', why: 'Work continues during leave.' },
       { metric: 'Store performance', why: 'Sales and conversion trends.' },
     ],
-    stay: MONTHLY_STAY('Your team, as long as you need it.', 'Dedicated specialists work on a monthly basis with a 3-month minimum, then month-to-month.', 'Daily work on your store, checked by our team leads.'),
+    stay: MONTHLY_STAY('Your team, as long as you need it.', 'Dedicated specialists work month-to-month: scale up, down or cancel with 30 days’ notice.', 'Daily work on your store, checked by our team leads.'),
     compare: [
       { them: 'Hire and train yourself', us: 'Trained specialist from week one' },
       { them: 'No backup when they’re away', us: 'Leave and backup covered' },

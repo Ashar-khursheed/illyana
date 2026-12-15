@@ -11,12 +11,14 @@ export const metadata = { title: 'SEO & Sitemap' };
 type Page = { path: string; name: string; kind: string; title: string; description: string };
 
 const STATIC: Page[] = [
-  { path: '/', name: 'Home', kind: 'Page', title: 'ilyana Digital — 360° E-commerce, Web, Marketing & AI Company', description: 'Websites, Shopify stores, apps, marketing, store operations and AI from one team.' },
+  { path: '/', name: 'Home', kind: 'Page', title: 'ilyana Digital — Your 360° E-commerce & Technology Partner', description: '' },
   { path: '/services', name: 'Services', kind: 'Page', title: 'Services — Build, Grow, Operate & Automate Your Digital Business', description: '' },
   { path: '/pricing', name: 'Pricing', kind: 'Page', title: 'Pricing — Websites, Shopify Stores, Marketing, Store Management & AI', description: '' },
-  { path: '/free-audit', name: 'Free audit', kind: 'Page', title: 'Get a Free Audit — Shopify Store, Website & Marketing Review', description: '' },
-  { path: '/work', name: 'Work', kind: 'Page', title: 'Work — Websites, Stores, Apps, Marketing & AI Projects', description: '' },
-  { path: '/about', name: 'About', kind: 'Page', title: 'About ilyana Digital — A 360° E-commerce & Technology Company', description: '' },
+  { path: '/contact', name: 'Contact', kind: 'Page', title: 'Contact ilyana Digital — Tell Us About Your Project', description: '' },
+  { path: '/ai-automation', name: 'AI & Automation', kind: 'Page', title: 'AI & Automation Services for E-commerce and Business', description: '' },
+  { path: '/case-studies', name: 'Case studies', kind: 'Page', title: 'Case Studies — E-commerce Stores We Build, Grow and Run', description: '' },
+  { path: '/work', name: 'Work', kind: 'Page', title: 'Our Work - E-commerce Stores We Build, Grow and Run', description: '' },
+  { path: '/about', name: 'About', kind: 'Page', title: 'About ilyana Digital — Built by an E-commerce Operator', description: '' },
   { path: '/resources', name: 'Resources', kind: 'Page', title: 'Resources — Free Audit, Guides, Pricing, FAQs & Policies', description: '' },
   { path: '/blog', name: 'Blog', kind: 'Page', title: 'Blog — E-commerce, Shopify, Marketing & AI Guides', description: '' },
 ];

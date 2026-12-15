@@ -22,13 +22,11 @@ export async function generateMetadata(): Promise<Metadata> {
     metadataBase: new URL(site.url),
     title: { default: site.title, template: `%s | ${site.name}` },
     description: site.description,
-    keywords: site.keywords,
     applicationName: site.name,
     authors: [{ name: site.legalName, url: site.url }],
     creator: site.legalName,
     publisher: site.legalName,
     category: 'technology',
-    formatDetection: { telephone: false, address: false, email: false },
     openGraph: { type: 'website', siteName: site.name, locale: site.locale, title: site.title, description: site.description },
     twitter: { card: 'summary_large_image', title: site.title, description: site.description },
     robots: {

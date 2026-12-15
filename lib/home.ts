@@ -5,11 +5,14 @@ import { CONTACT_EMAIL } from './content';
 /** Everything on the home page that the admin panel can edit. */
 export const defaultHome = {
   hero: {
-    eyebrow: '360° E-commerce & Technology Company',
-    lines: ['We build, grow,', 'operate & automate', 'your digital'],
-    accent: 'business.',
-    lede: 'Websites, Shopify stores, apps, marketing, store operations and AI — one accountable team in Karachi, working with brands worldwide.',
+    eyebrow: 'Now onboarding new clients for Q1 2027',
+    lines: ['Your 360°', 'e-commerce', ''],
+    accent: 'partner.',
+    lede: 'We build your store, grow your sales and run your day-to-day operations, with AI doing the heavy lifting. If your business has a problem, we can build the tool, store, software or automation that solves it. One accountable team, worldwide.',
+    trust: '9+ years in e-commerce · Stores built and run in the UK, US, UAE, Saudi, Qatar and PK · Fixed price, no lock-in',
   },
+  /** Client names shown above the platforms strip (swap for logos once each client approves). */
+  clients: ['Chase Department Stores', 'NFM Jackets', 'Horeca Store', 'The Mothercare PK', 'Swiss Miss PK'],
   marquee: marqueeItems,
   manifesto,
   pillarCards,
@@ -32,6 +35,8 @@ export const defaultSettings = {
   /** Second number; leave empty to hide it. */
   whatsapp2Display: WHATSAPP2_DISPLAY,
   whatsapp2Link: WHATSAPP2_LINK,
+  /** Calendly or similar; the Contact page shows a booking box when set. */
+  bookingUrl: '' as string,
   address: ADDRESS.oneLine,
   status: 'Booking new projects',
   social: { instagram: '', facebook: '', linkedin: '', tiktok: '', youtube: '' },

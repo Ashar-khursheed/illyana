@@ -291,7 +291,7 @@ export const build: Landing[] = [
   },
 
   {
-    slug: 'ui-ux-design-agency',
+    slug: 'ui-ux-design',
     variant: 'mobile',
     group: 'build',
     nav: 'UI/UX Design',

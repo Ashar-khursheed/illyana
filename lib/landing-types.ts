@@ -33,8 +33,27 @@ export type Landing = {
   packages: { id: string; for: string; highlight?: boolean }[];
   priceNote: string;
   faqs: { q: string; a: string }[];
-  cta: { title: string; sub: string };
+  cta: { title: string; sub: string; button?: string };
+  /** Short reasons to choose us ("Why us"). */
+  why?: string[];
+  /** "Who it's for" paragraph. */
+  who?: string;
+  /** Chip lists such as Platforms, Marketplaces, Roles or Industries. */
+  lists?: { title: string; items: string[] }[];
+  /** Callout boxes, e.g. "Already on Shopify?" or the free-audit offer. */
+  notes?: { title: string; body: string; href?: string; link?: string }[];
+  /** Slugs of related service pages to link to. */
+  related?: string[];
+  /** Which form the contact section shows. */
+  form?: 'contact' | 'audit';
 };
 
+/** "How it works" steps written as plain sentences, shown in the strategy section. */
+export const steps = (name: string, intro: string, list: string[]): Landing['framework'] => ({
+  name,
+  intro,
+  phases: list.map((title, i) => ({ when: `Step ${i + 1}`, title, actions: [], deliverable: '' })),
+});
+
 export const ONE_TIME_NOTE = 'Starting prices. Your exact fixed price is confirmed in a written proposal. 50% advance, balance by milestones.';
-export const MONTHLY_NOTE = 'Monthly fee billed in advance, 3-month minimum, then 30 days notice. Ad spend is paid by you directly to the platforms.';
+export const MONTHLY_NOTE = 'Monthly fee billed in advance. Month-to-month, no lock-in: cancel with 30 days’ notice. Ad spend is paid by you directly to the platforms.';

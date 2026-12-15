@@ -1,3 +1,4 @@
+import { defaultWork, type WorkItem } from './work-seed';
 import { cache } from 'react';
 import { RowDataPacket } from 'mysql2/promise';
 import { catalog as seedCatalog, CatalogItem, Group, Money } from './catalog';
@@ -32,7 +33,17 @@ const seedPosts: Post[] = blogSeed.map((p, i) => ({
 // ---------- settings ----------
 async function readSetting<T>(key: string, fallback: T): Promise<T> {
   const rows = await query<RowDataPacket>('SELECT v FROM settings WHERE k = ?', [key]);
-  return rows[0] ? { ...fallback, ...parseJson<T>(rows[0].v, fallback) } : fallback;
+  return rows[0] ? mergeDefaults(fallback, parseJson<T>(rows[0].v, fallback)) : fallback;
+}
+
+/** Saved values win, but fields added to the defaults later (e.g. a new hero line) still appear. */
+function mergeDefaults<T>(defaults: T, saved: T): T {
+  const isObj = (v: unknown): v is Record<string, unknown> => !!v && typeof v === 'object' && !Array.isArray(v);
+  const out: Record<string, unknown> = { ...(defaults as Record<string, unknown>) };
+  for (const [k, v] of Object.entries(saved as Record<string, unknown>)) {
+    out[k] = isObj(v) && isObj(out[k]) ? { ...(out[k] as Record<string, unknown>), ...v } : v;
+  }
+  return out as T;
 }
 export const getSettings = cache(() => safeRead<SiteSettings>(() => readSetting('site', defaultSettings), defaultSettings));
 export const getHome = cache(() => safeRead<HomeContent>(() => readSetting('home', defaultHome), defaultHome));
@@ -96,8 +107,10 @@ export const getScripts = cache(() => safeRead<SiteScript[]>(async () => {
 }, []));
 
 // ---------- work / portfolio (Admin → Pages → Work) ----------
-export type WorkItem = { title: string; client: string; category: string; summary: string; result: string; url: string; image: string };
+export type { WorkItem } from './work-seed';
+/** Saved portfolio from the admin; the built-in client list until the admin saves one. */
 export const getWork = cache(() => safeRead<WorkItem[]>(async () => {
   const rows = await query('SELECT v FROM settings WHERE k = ?', ['work']);
-  return rows[0] ? parseJson<WorkItem[]>(rows[0].v, []) : [];
-}, []));
+  const saved = rows[0] ? parseJson<WorkItem[]>(rows[0].v, []) : [];
+  return saved.length ? saved : defaultWork;
+}, defaultWork));

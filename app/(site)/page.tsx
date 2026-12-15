@@ -12,14 +12,14 @@ import { ContactAside } from '@/components/landing/LandingPage';
 import { getHome, getServices, getSettings } from '@/lib/data';
 import { serviceMenu } from '@/lib/landings';
 import { pageMetadata } from '@/lib/seo';
-import { site } from '@/lib/site';
+import { LOCATION_LINE, POSITIONING, site } from '@/lib/site';
 
 const pad = (n: number) => String(n).padStart(2, '0');
 
 export const revalidate = 3600;
 
 export function generateMetadata(): Promise<Metadata> {
-  return pageMetadata('/', { title: site.title, description: site.description });
+  return pageMetadata('/', { title: site.title, description: POSITIONING });
 }
 
 export default async function Home() {
@@ -49,24 +49,25 @@ export default async function Home() {
         <section className="hero">
           <HeroField />
           <div className="hero__inner">
-            <p className="eyebrow mono reveal-up"><span className="tick" /><span><span className="nocase">ilyana</span> Digital — {hero.eyebrow}</span></p>
+            <p className="eyebrow mono reveal-up"><span className="tick" /><span>{hero.eyebrow}</span></p>
             <h1 className="hero__title" aria-label={`${hero.lines.join(' ')} ${hero.accent}`}>
               <span className="line"><Chars text={hero.lines[0]} /></span>
               <span className="line"><Chars text={hero.lines[1]} /></span>
-              <span className="line"><Chars text={hero.lines[2]} /> <em className="serif"><Chars text={hero.accent} /></em></span>
+              <span className="line">{hero.lines[2] && <><Chars text={hero.lines[2]} /> </>}<em className="serif"><Chars text={hero.accent} /></em></span>
             </h1>
             <div className="hero__foot">
               <p className="hero__lede reveal-up">{hero.lede}</p>
               <div className="hero__ctas reveal-up">
-                <a href="/free-audit" className="btn" data-magnetic data-cursor="Free">Get a free audit <span className="arrow">→</span></a>
-                <a href="#services" className="btn btn--ghost" data-magnetic>Explore services</a>
+                <a href="/free-store-audit" className="btn" data-magnetic data-cursor="Free">Get a free store audit <span className="arrow">→</span></a>
+                <a href={settings.whatsappLink} className="btn btn--ghost" target="_blank" rel="noopener noreferrer" data-magnetic>Chat on WhatsApp</a>
               </div>
+              {hero.trust && <p className="hero__trust mono reveal-up">{hero.trust}</p>}
             </div>
           </div>
           <div className="hero__meta mono">
             <span>[ 01 ] Scroll to explore</span>
             <span className="scrollcue"><i /></span>
-            <span>Karachi · Worldwide</span>
+            <span>{LOCATION_LINE}</span>
           </div>
         </section>
 
@@ -139,7 +140,7 @@ export default async function Home() {
           <div className="stats">
             {home.stats.map(s => (
               <div key={s.label} className="stat">
-                <b><span data-count={s.value}>0</span>{s.unit}</b>
+                <b><span data-count={s.value}>{s.value}</span>{s.unit}</b>
                 <span>{s.label}</span>
               </div>
             ))}
@@ -220,6 +221,14 @@ export default async function Home() {
           </ul>
         </section>
 
+        {/* CLIENTS */}
+        {home.clients?.length > 0 && (
+          <div className="clients" aria-label="Clients we work with">
+            <p className="mono">Stores we build, grow and run</p>
+            <ul>{home.clients.map(c => <li key={c}>{c}</li>)}</ul>
+          </div>
+        )}
+
         {/* STACK */}
         <div className="stack" aria-label="Platforms and tools we work with">
           <div className="stack__row">
@@ -246,8 +255,8 @@ export default async function Home() {
         {/* CONTACT */}
         <section className="contact section" id="contact">
           <h2 className="contact__title">
-            <span className="line"><Chars text="Have an idea?" /></span>
-            <span className="line"><em className="serif"><Chars text="Let's build it." /></em></span>
+            <span className="line"><Chars text="Tell us about" /></span>
+            <span className="line"><em className="serif"><Chars text="your project." /></em></span>
           </h2>
           <div className="contact__grid">
             <ContactForm />

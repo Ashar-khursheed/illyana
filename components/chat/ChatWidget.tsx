@@ -421,7 +421,7 @@ export function ChatWidget() {
           <div className="ila-avatar"><Mascot size={40} talking={typing} wave={false} /></div>
           <div className="ila-who">
             <b>{BOT_NAME} <span>· project assistant</span></b>
-            <em><i />{typing ? 'typing…' : 'Online · replies instantly'}</em>
+            <em><i />{typing ? 'typing…' : 'Instant estimates · human reply within 4 hours'}</em>
           </div>
           {userCount > 0 && !ended && (
             <button className="ila-end" onClick={() => (ctx.current.email ? endChat() : setEnding(true))}>End chat</button>

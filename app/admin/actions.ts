@@ -4,7 +4,7 @@ import { revalidatePath } from 'next/cache';
 import { redirect } from 'next/navigation';
 import { endSession, hashPassword, requireAdmin, startSession, verifyPassword } from '@/lib/auth';
 import { query } from '@/lib/db';
-import { installDatabase, isInstalled } from '@/lib/seed';
+import { installDatabase, isInstalled, loadBuiltInContent } from '@/lib/seed';
 import { slugify } from '@/lib/markdown';
 
 /** Every admin write goes through here: check the session, write, then refresh the public site. */
@@ -249,4 +249,13 @@ export async function removeAdmin(f: FormData) {
   if (id === me.id) back('/admin/settings', 'cannot-remove-self');
   await query('DELETE FROM admins WHERE id = ?', [id]);
   back('/admin/settings', 'deleted');
+}
+
+// ---------- built-in content ----------
+/** Replace service pages, home page and portfolio with the copy that ships in the code. */
+export async function loadBuiltInAction() {
+  await requireAdmin();
+  await loadBuiltInContent();
+  refreshSite();
+  redirect('/admin/settings?toast=' + encodeURIComponent('Latest built-in content loaded'));
 }

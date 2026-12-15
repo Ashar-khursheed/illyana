@@ -11,10 +11,10 @@ export type IconName = 'web' | 'mobile' | 'ai' | 'brand' | 'cloud' | 'growth' | 
 
 /** The four pillars shown on the home page; their service lists come from lib/services.ts. */
 export const pillarCards: { group: 'build' | 'grow' | 'operate' | 'automate'; icon: IconName; title: string; body: string; accent?: boolean }[] = [
-  { group: 'build', icon: 'web', title: 'Build', body: 'Websites, Shopify stores, mobile apps, brands and UI/UX — fast, SEO-ready and owned by you.' },
-  { group: 'grow', icon: 'growth', title: 'Grow', body: 'SEO, Google Ads, Meta and social media run as one system and reported against leads and sales.' },
-  { group: 'operate', icon: 'store', title: 'Operate', body: 'We run your store day to day: listings, catalog, marketplaces like Daraz and Amazon, and a dedicated team.' },
-  { group: 'automate', icon: 'ai', title: 'Automate', body: 'AI agents and WhatsApp chatbots, product content at scale and automations that remove hours of manual work.', accent: true },
+  { group: 'build', icon: 'web', title: 'Build', body: 'Websites, Shopify stores, apps and brands that are fast, SEO-ready and easy to manage.' },
+  { group: 'grow', icon: 'growth', title: 'Grow', body: 'SEO, Google Ads, Meta and TikTok ads, social media and email that turn traffic into orders.' },
+  { group: 'operate', icon: 'store', title: 'Operate', body: 'Product listings, catalog management, marketplace and store operations, done daily by a trained team.' },
+  { group: 'automate', icon: 'ai', title: 'Automate', body: 'AI chatbots, AI product content and workflow automation that cut costs and save hours.', accent: true },
 ];
 
 export const steps = [
@@ -40,7 +40,7 @@ export const pillars = [
   { title: 'No passwords shared', body: 'We work through partner and collaborator access wherever platforms allow it — you can remove it any time.' },
   { title: 'People check AI work', body: 'We use AI to move faster, but a person on our team reviews every client deliverable before it ships.' },
   { title: 'Honest reporting', body: 'Reports come straight from Google, Meta and Shopify. We never promise rankings or ROAS we cannot control.' },
-  { title: 'Fair cancellation', body: 'Monthly services have a 3-month minimum, then 30 days notice. Our refund policy is public and simple.' },
+  { title: 'Fair cancellation', body: 'Monthly services are month-to-month with no lock-in: cancel with 30 days’ notice. Our refund policy is public and simple.' },
 ];
 
 export const future = [
@@ -51,12 +51,12 @@ export const future = [
 ];
 
 export const sectors = [
-  { title: 'Fashion & Apparel', body: 'Shopify stores, catalog, Daraz & Instagram sales' },
-  { title: 'Beauty & Personal Care', body: 'D2C stores, influencer content, reviews' },
-  { title: 'Electronics & Gadgets', body: 'Large catalogs, marketplaces, Shopping ads' },
-  { title: 'Home & Lifestyle', body: 'Product content at scale, bundles, COD flows' },
-  { title: 'Services & Local Business', body: 'Websites, Google Business Profile, local SEO' },
-  { title: 'Startups & SaaS', body: 'Web apps, mobile apps, AI tools and MVPs' },
+  { title: 'Fashion & Retail', body: 'Department stores and fashion brands: stores, catalog, offers and ads' },
+  { title: 'Home & Kitchen / HoReCa', body: 'Large technical catalogs, specs, brand pages and SEO' },
+  { title: 'Beauty & Baby care', body: 'D2C stores, marketplaces, creatives and reviews' },
+  { title: 'Pharmacy & Health retail', body: 'Accurate listings, marketplace shops and compliance' },
+  { title: 'Real Estate', body: 'Lead-generation websites, ads and WhatsApp follow-up' },
+  { title: 'B2B distributors', body: 'Catalogs, portals, quote flows and automation' },
 ];
 
 export const stack = ['Shopify', 'Next.js', 'React', 'WordPress', 'Flutter', 'React Native', 'Daraz', 'Amazon', 'Google Ads', 'Meta Ads', 'TikTok Ads', 'GA4', 'WhatsApp Business', 'OpenAI', 'Anthropic', 'Make', 'n8n'];
@@ -68,10 +68,10 @@ export const faqs = [
   { q: 'How long does it take to build a website or store?', a: 'A landing page takes 2–4 working days, a business website 5–7 working days, a Shopify starter store 7–10 working days and a growth store 10–15 working days.' },
   { q: 'Do you manage Shopify stores and marketplaces like Daraz and Amazon?', a: `Yes. Store management starts at ${bothPrices('store-starter')}, and marketplace management for Daraz, Amazon or eBay starts at ${bothPrices('marketplace')}.` },
   { q: 'Can you build an AI or WhatsApp chatbot for my business?', a: `Yes. WhatsApp and website AI chatbots start at ${bothPrices('chatbot')} and handle FAQs, order status, lead capture and human handover.` },
-  { q: 'How do payments work?', a: 'Projects start with a 50% advance; the balance is paid by milestones and in full before go-live. Monthly services are billed in advance with a 3-month minimum term.' },
+  { q: 'How do payments work?', a: 'Projects start with a 50% advance; the balance is paid by milestones and in full before go-live. Monthly services are billed in advance, month-to-month with no lock-in (30 days’ notice to cancel).' },
   { q: 'Who owns the website, store and ad accounts?', a: 'You do. Ad accounts, pixels, domains and stores stay in your name, and the final deliverables made for you become yours on full payment.' },
-  { q: 'Do you guarantee rankings or sales?', a: 'No honest agency can. Results depend on your market, budget, product and platforms. We guarantee the work, the process and transparent reporting.' },
-  { q: 'Do you work with international clients?', a: 'Yes. We are based in Karachi, Pakistan and work remotely with clients worldwide, billing in USD, GBP, AED or local currency.' },
+  { q: 'Do you guarantee rankings or sales?', a: 'No honest company can. Results depend on your market, budget, product and platforms. We guarantee the work, the process and transparent reporting.' },
+  { q: 'Do you work with international clients?', a: 'Yes. We are remote-first and serve clients worldwide, with at least 4 hours of overlap with UK, US East Coast and Gulf business days. We bill in USD, GBP, AED or local currency.' },
 ];
 
 export const needs = ['Website / store', 'Mobile app', 'Branding & design', 'SEO & ads', 'Store / marketplace management', 'AI & automation'];
@@ -80,16 +80,17 @@ export const partnership = {
   title: "We don't just build your website.",
   accent: 'We help run your business.',
   lede:
-    "Most agencies hand over a website and disappear. ilyana works as your long-term partner — we build, market, operate and automate the digital side of your business alongside you. Because when you grow, we grow.",
+    "Most providers hand over a website and disappear. ilyana works as your long-term partner — we build, market, operate and automate the digital side of your business alongside you. Because when you grow, we grow.",
   equation: [
     { you: 'Your idea', us: 'Our effort' },
     { you: 'Your investment', us: 'Our work' },
   ],
   result: 'A business we grow together',
   models: [
-    { tag: 'Build & Run', title: 'We build it — and keep it running', body: 'Store, marketing, operations and support handled by one team for one predictable monthly partnership fee.' },
-    { tag: 'Revenue share', title: 'Lower upfront, shared success', body: 'For selected projects we reduce the upfront cost in exchange for a share of the revenue the business earns. We only win when you do.' },
-    { tag: 'Tech co-founder', title: 'Your technical co-founder', body: 'For the right founders, our team joins as your technology partner for equity — turning your idea into a company, not just an app.' },
+    { tag: 'Project', title: 'Fixed price', body: 'A clear scope, timeline and price agreed in writing before work starts. 50% to start, the rest by milestones.' },
+    { tag: 'Monthly retainer', title: 'Ongoing growth and operations', body: 'Marketing, store management and support every month. Month-to-month, no lock-in.' },
+    { tag: 'Dedicated team', title: 'Your own trained specialists', body: 'Specialists from our team who work only on your business, managed and quality-checked by us.' },
+    { tag: 'Revenue share', title: 'Selected projects', body: 'For selected projects we reduce the upfront cost in exchange for a share of the revenue. We only win when you do.' },
   ],
   runs: ['Store & website', 'Marketing & SEO', 'Listings & catalog', 'Marketplaces', 'Customer chat & support', 'Automation & reporting'],
   note: 'Every partnership is tailored. Terms are agreed in writing after a free discovery call.',

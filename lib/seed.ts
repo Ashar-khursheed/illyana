@@ -49,3 +49,23 @@ export async function isInstalled() {
     return false;
   }
 }
+
+/** Service URLs that were renamed; their old rows are replaced by the new built-in pages. */
+const RENAMED_SLUGS = ['ui-ux-design-agency', 'content-creative-agency', 'ai-chatbot-development', 'custom-ai-tools', 'shopify-store-audit'];
+
+/**
+ * Overwrites the service pages and home page with the latest built-in copy (e.g. after a content
+ * update ships in code). Services the admin created themselves, prices, blog, legal pages and
+ * settings are left alone.
+ */
+export async function loadBuiltInContent() {
+  await query(`DELETE FROM services WHERE slug IN (${RENAMED_SLUGS.map(() => '?').join(', ')})`, RENAMED_SLUGS);
+  for (const [i, l] of landings.entries()) {
+    await query(
+      'INSERT INTO services (slug, grp, sort, published, data) VALUES (?, ?, ?, 1, ?) ON DUPLICATE KEY UPDATE grp = VALUES(grp), sort = VALUES(sort), data = VALUES(data)',
+      [l.slug, l.group, i, JSON.stringify(l)],
+    );
+  }
+  await query('INSERT INTO settings (k, v) VALUES (?, ?) ON DUPLICATE KEY UPDATE v = VALUES(v)', ['home', JSON.stringify(defaultHome)]);
+  await query("DELETE FROM settings WHERE k = 'work'");
+}

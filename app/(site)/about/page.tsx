@@ -1,37 +1,74 @@
 import type { Metadata } from 'next';
 import { Icon } from '@/components/Icon';
 import { PageHero, PageShell } from '@/components/site/PageShell';
-import { getHome, getServices, getSettings } from '@/lib/data';
+import { getHome, getServices } from '@/lib/data';
 import { serviceMenu } from '@/lib/landings';
 import { pageMetadata } from '@/lib/seo';
+import { POSITIONING, site } from '@/lib/site';
 
 export const revalidate = 3600;
 
 export function generateMetadata(): Promise<Metadata> {
   return pageMetadata('/about', {
-    title: 'About ilyana Digital — A 360° E-commerce & Technology Company',
-    description: 'ilyana Digital (Private) Limited is a Karachi-based 360° e-commerce and technology company working with businesses worldwide.',
+    title: 'About ilyana Digital — Built by an E-commerce Operator',
+    description: 'ilyana Digital is a 360° e-commerce and technology company founded by an e-commerce leader with 9+ years of building and running online stores in the UK, US, UAE and other markets.',
   });
 }
 
+const BELIEFS = [
+  { title: 'Clear prices before work starts', body: 'Every project starts with a written scope and a fixed price. No hourly meter in the background.' },
+  { title: 'Daily and weekly updates', body: 'You see progress as it happens, not a monthly surprise.' },
+  { title: 'You own everything we build', body: 'Stores, code, content, accounts and data stay in your name.' },
+  { title: 'Numbers over opinions', body: 'We decide with data from your store, Google and Meta, and report it straight.' },
+];
+
+function AboutSchema() {
+  const json = JSON.stringify({
+    '@context': 'https://schema.org',
+    '@type': 'AboutPage',
+    url: `${site.url}/about`,
+    mainEntity: {
+      '@id': `${site.url}/#organization`,
+      founder: { '@type': 'Person', name: 'Muhammad Osama Alvi', jobTitle: 'Founder', knowsAbout: ['E-commerce', 'Catalog management', 'SEO', 'Digital marketing', 'Marketplaces', 'Automation'] },
+    },
+  }).replace(/</g, '\\u003c');
+  return <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: json }} />;
+}
+
 export default async function AboutPage() {
-  const [home, services, settings] = await Promise.all([getHome(), getServices(), getSettings()]);
+  const [home, services] = await Promise.all([getHome(), getServices()]);
   const menu = serviceMenu(services);
   return (
     <PageShell path="/about" className="pg pg--about">
-      <PageHero crumb="About" eyebrow="About us" title="One team for the whole" accent="digital side of your business." sub="ilyana Digital (Private) Limited is a 360° e-commerce and technology company. We build websites, online stores, mobile apps and custom software; create AI tools and automations that make work faster and simpler; and run e-commerce operations, SEO and digital marketing for businesses." />
+      <AboutSchema />
+      <PageHero crumb="About" eyebrow="About us" title="Built by an e-commerce operator," accent="not just an agency." sub={POSITIONING} />
 
       <section className="section ab-story">
         <div className="ab-story__grid">
           <div data-reveal>
-            <p className="label mono">Why we exist</p>
-            <h2 className="h2">Most businesses juggle <em className="serif">five vendors.</em></h2>
+            <p className="label mono">Our story</p>
+            <h2 className="h2">Nine years of running <em className="serif">online stores.</em></h2>
           </div>
           <div className="ab-story__text" data-reveal>
-            <p>A developer builds the store. A freelancer runs the ads. Someone else uploads products. Nobody owns the result, and every handover loses time and money.</p>
-            <p>We put build, growth, operations and automation under one roof, so one accountable team is responsible for how your business performs online — from the first line of code to the thousandth order.</p>
-            <p>We are based in Karachi, Pakistan, and our team works remotely with clients around the world.</p>
+            <p><span className="nocase">ilyana</span> Digital was founded by <b>Muhammad Osama Alvi</b>, an e-commerce leader with 9+ years of building and running online stores for retailers in the UK, US, UAE and other markets. He has led catalog, content, SEO, marketing and automation teams for commercial kitchen equipment, department stores, baby care and fashion brands, and managed sales across a dozen online marketplaces.</p>
+            <p>We started <span className="nocase">ilyana</span> because most store owners juggle five vendors: a developer, a marketer, a freelancer for listings, someone for ads and nobody for reporting. We put all of it under one roof, with one point of contact and one monthly report.</p>
           </div>
+        </div>
+      </section>
+
+      <section className="section ab-values">
+        <div className="lp-head">
+          <p className="label mono" data-reveal>What we believe</p>
+          <h2 className="h2" data-reveal>Four promises, <em className="serif">kept every week.</em></h2>
+        </div>
+        <div className="pillars ab-beliefs">
+          {BELIEFS.map((b, i) => (
+            <article key={b.title} className="pillar" data-reveal>
+              <span className="pillar__i mono">{String.fromCharCode(65 + i)}</span>
+              <h3>{b.title}</h3>
+              <p>{b.body}</p>
+            </article>
+          ))}
         </div>
       </section>
 
@@ -49,33 +86,15 @@ export default async function AboutPage() {
         </div>
       </section>
 
-      <section className="section ab-values">
-        <div className="lp-head">
-          <p className="label mono" data-reveal>How we work</p>
-          <h2 className="h2" data-reveal>Principles we <em className="serif">put in writing.</em></h2>
-        </div>
-        <div className="pillars">
-          {home.pillars.map((p, i) => (
-            <article key={p.title} className="pillar" data-reveal>
-              <span className="pillar__i mono">{String.fromCharCode(65 + i)}</span>
-              <h3>{p.title}</h3>
-              <p>{p.body}</p>
-            </article>
-          ))}
-        </div>
-      </section>
-
       <section className="section ab-office">
         <div className="ab-office__card" data-reveal>
-          <p className="label mono">Visit or write to us</p>
-          <h2 className="h2">Karachi, <em className="serif">and everywhere.</em></h2>
-          <dl>
-            <div><dt className="mono">Company</dt><dd><span className="nocase">ilyana</span> Digital (Private) Limited</dd></div>
-            <div><dt className="mono">Office</dt><dd>{settings.address}</dd></div>
-            <div><dt className="mono">Email</dt><dd><a href={`mailto:${settings.email}`}>{settings.email}</a></dd></div>
-            <div><dt className="mono">WhatsApp</dt><dd><a href={settings.whatsappLink} target="_blank" rel="noopener noreferrer">{settings.whatsappDisplay}</a>{settings.whatsapp2Display && <><br /><a href={settings.whatsapp2Link || '#'} target="_blank" rel="noopener noreferrer">{settings.whatsapp2Display}</a></>}</dd></div>
-          </dl>
-          <a href="/free-audit" className="btn">Get a free audit <span className="arrow">→</span></a>
+          <p className="label mono">Where we work</p>
+          <h2 className="h2">Remote-first. <em className="serif">Serving clients worldwide.</em></h2>
+          <p className="ab-office__text">Our team works across time zones, with at least 4 hours of overlap with UK, US East Coast and Gulf business days.</p>
+          <div className="ab-office__ctas">
+            <a href="/free-store-audit" className="btn">Get a free store audit <span className="arrow">→</span></a>
+            <a href="/contact" className="btn btn--ghost">Contact us</a>
+          </div>
         </div>
       </section>
     </PageShell>

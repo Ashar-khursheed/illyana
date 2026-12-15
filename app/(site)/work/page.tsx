@@ -1,84 +1,73 @@
 import type { Metadata } from 'next';
-import { HeroVisual } from '@/components/landing/Showcases';
+import { Flags } from '@/components/Flag';
 import { PageHero, PageShell } from '@/components/site/PageShell';
-import { getHome, getWork } from '@/lib/data';
-import type { Variant } from '@/lib/landing-types';
+import { getWork } from '@/lib/data';
 import { pageMetadata } from '@/lib/seo';
+import { site } from '@/lib/site';
+import { platforms } from '@/lib/work-seed';
 
 export const revalidate = 3600;
 
 export function generateMetadata(): Promise<Metadata> {
   return pageMetadata('/work', {
-    title: 'Work — Websites, Stores, Apps, Marketing & AI Projects',
-    description: 'The kind of work ilyana Digital delivers: websites, Shopify stores, mobile apps, brands, marketing, store operations and AI automation.',
+    title: 'Our Work - E-commerce Stores We Build, Grow and Run',
+    description: 'See the online stores we build, grow and run in the UK, US, UAE and Pakistan: Shopify rebuilds, SEO, ads, catalog management, creatives and marketplace growth.',
   });
 }
 
-const CONCEPTS: { variant: Variant; title: string; href: string; body: string }[] = [
-  { variant: 'website', title: 'Business websites', href: '/website-development-company', body: 'Fast, SEO-ready websites with WhatsApp, forms and tracking built in.' },
-  { variant: 'store', title: 'Shopify stores', href: '/shopify-store-development', body: 'Stores with COD, couriers, payments and abandoned-cart flows.' },
-  { variant: 'mobile', title: 'Mobile apps', href: '/mobile-app-development-company', body: 'iOS and Android apps from one codebase, launched in both stores.' },
-  { variant: 'brand', title: 'Brand identities', href: '/branding-agency', body: 'Logos, colour systems and templates that make brands trusted.' },
-  { variant: 'marketing', title: 'Growth marketing', href: '/digital-marketing-agency', body: 'SEO, Google and Meta campaigns reported against leads and sales.' },
-  { variant: 'ai', title: 'AI agents & automation', href: '/ai-chatbot-development', body: 'WhatsApp agents and automations that save hours every week.' },
-];
+const pad = (n: number) => String(n).padStart(2, '0');
 
 export default async function WorkPage() {
-  const [work, home] = await Promise.all([getWork(), getHome()]);
+  const work = await getWork();
+  const json = JSON.stringify({
+    '@context': 'https://schema.org',
+    '@type': 'CollectionPage',
+    url: `${site.url}/work`,
+    name: 'Stores we’ve built, grown and run',
+    mainEntity: { '@type': 'ItemList', itemListElement: work.map((w, i) => ({ '@type': 'ListItem', position: i + 1, name: w.client || w.title, description: w.title })) },
+  }).replace(/</g, '\\u003c');
+
   return (
     <PageShell path="/work" className="pg pg--work">
-      <PageHero crumb="Work" eyebrow="Our work" title="Built, grown and run" accent="for real businesses." sub="Many client projects are under NDA, so we walk you through relevant case studies on a call — matched to your industry and goals." />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: json }} />
+      <PageHero crumb="Work" eyebrow="Our work" title="Stores we’ve built," accent="grown and run." sub="From full store rebuilds to daily catalog work and marketing, here is the work led by our team for retailers in four countries.">
+        <p className="wk-note mono reveal-up">Work led by our team.</p>
+      </PageHero>
 
-      {work.length > 0 && (
-        <section className="section wk-list">
-          <p className="label mono" data-reveal>Selected projects</p>
-          <div className="wk-grid">
-            {work.map(w => (
-              <article key={w.title} className="wk-card" data-reveal>
-                {w.image && <img src={w.image} alt={w.title} loading="lazy" />}
-                <span className="mono">{w.category}{w.client ? ` · ${w.client}` : ''}</span>
-                <h3>{w.title}</h3>
-                <p>{w.summary}</p>
-                {w.result && <p className="wk-card__result">{w.result}</p>}
-                {w.url && <a href={w.url} target="_blank" rel="noopener noreferrer">Visit →</a>}
-              </article>
-            ))}
-          </div>
-        </section>
-      )}
-
-      <section className="section wk-concepts">
-        <div className="lp-head">
-          <p className="label mono" data-reveal>What we build</p>
-          <h2 className="h2" data-reveal>Six kinds of work. <em className="serif">One team.</em></h2>
-          <p className="lp-lede" data-reveal>Animated concept previews of the work we deliver in each area. Concepts, not client results.</p>
-        </div>
-        <div className="wk-grid wk-grid--concepts">
-          {CONCEPTS.map(c => (
-            <a key={c.title} href={c.href} className={`wk-concept lp--${c.variant}`} data-reveal>
-              <div className="wk-concept__stage"><HeroVisual variant={c.variant} /></div>
-              <span className="mono">Concept preview</span>
-              <h3>{c.title}</h3>
-              <p>{c.body}</p>
-            </a>
+      <section className="section wk-list">
+        <div className="wk-cards">
+          {work.map((w, i) => (
+            <article key={w.client + w.title} className="wk-item" data-reveal>
+              <div className="wk-item__shot">
+                {w.image
+                  ? <img src={w.image} alt={`${w.client} online store on desktop and mobile`} loading="lazy" />
+                  : <div className="wk-item__ph" aria-hidden="true"><Flags codes={w.flags} className="wk-item__phflags" /><b>{w.client}</b></div>}
+              </div>
+              <div className="wk-item__body">
+                <p className="wk-item__meta mono"><span>{pad(i + 1)}</span><Flags codes={w.flags} /><span>{w.client}</span></p>
+                <h2>{w.title}</h2>
+                {(w.market || w.engagement) && <p className="wk-item__eng mono">{[w.market, w.engagement].filter(Boolean).join(' · ')}</p>}
+                {w.tags && w.tags.length > 0 && <ul className="wk-tags">{w.tags.map(t => <li key={t}>{t}</li>)}</ul>}
+                <p className="wk-item__desc">{w.summary}</p>
+                {w.result && <p className="wk-item__result">{w.result}</p>}
+                <div className="wk-item__links">
+                  {w.caseStudy && <a href={`/case-studies#${w.caseStudy}`} className="btn btn--small">Read the case study <span className="arrow">→</span></a>}
+                  {w.url && <a href={w.url} target="_blank" rel="noopener noreferrer" className="wk-visit">Visit store →</a>}
+                </div>
+              </div>
+            </article>
           ))}
         </div>
       </section>
 
-      <section className="section wk-process">
-        <div className="lp-head">
-          <p className="label mono" data-reveal>How every project runs</p>
-          <h2 className="h2" data-reveal>Same process. <em className="serif">Every time.</em></h2>
-        </div>
-        <ol className="wk-steps">
-          {home.steps.map(s => <li key={s.title} data-reveal><span className="mono">{s.when}</span><b>{s.title}</b><p>{s.body}</p></li>)}
-        </ol>
-      </section>
+      <div className="stack wk-platforms" aria-label="Platforms we work on">
+        <div className="stack__row">{[...platforms, ...platforms, ...platforms].map((p, i) => <span key={i}>{p}</span>)}</div>
+      </div>
 
       <section className="section pg-cta">
-        <h2 className="h2" data-reveal>Want to see work <em className="serif">like yours?</em></h2>
-        <p data-reveal>Book a free call — we will show relevant case studies and give you a plan for your business.</p>
-        <a href="/free-audit" className="btn" data-reveal>Get a free audit <span className="arrow">→</span></a>
+        <h2 className="h2" data-reveal>Want results <em className="serif">like these?</em></h2>
+        <p data-reveal>Get a free store audit and a clear plan for what to fix first.</p>
+        <a href="/free-store-audit" className="btn" data-reveal>Get a free store audit <span className="arrow">→</span></a>
       </section>
     </PageShell>
   );

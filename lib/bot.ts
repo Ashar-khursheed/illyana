@@ -41,8 +41,8 @@ export const SERVICE_PAGE: Record<string, string> = {
   'social-starter': 'social-media-marketing', 'social-growth': 'social-media-marketing', 'seo-local': 'seo-services', 'seo-ecom': 'seo-services',
   'google-ads': 'google-ads-management', performance: 'digital-marketing-agency', 'growth-360': 'digital-marketing-agency',
   listing: 'product-listing-catalog-management', 'store-starter': 'ecommerce-store-management', 'store-pro': 'ecommerce-store-management',
-  marketplace: 'marketplace-management', specialist: 'dedicated-ecommerce-team', audit: 'shopify-store-audit',
-  chatbot: 'ai-chatbot-development', 'ai-content': 'ai-product-content', automation: 'business-automation', 'custom-ai': 'custom-ai-tools',
+  marketplace: 'marketplace-management', specialist: 'dedicated-ecommerce-team', audit: 'free-store-audit',
+  chatbot: 'ai-agents-chatbots', 'ai-content': 'ai-product-content', automation: 'business-automation', 'custom-ai': 'custom-ai-tools-saas',
 };
 
 const has = (text: string, words: string[]) =>
@@ -137,7 +137,7 @@ export function reply(input: string, ctx: BotContext, env: BotEnv): BotReply {
     return { text: "Let's get you a ballpark. Pick your project type and any extras — about **3 taps**. 👇", card: { type: 'estimator' } };
   }
   if (text === CHIPS.audit.toLowerCase()) {
-    return { text: 'Our **free 40-point audit** checks your store’s speed, SEO, product pages, checkout and tracking — then we walk you through it on a call. [Request it here →](/free-audit)', chips: [CHIPS.human, CHIPS.estimate] };
+    return { text: 'Our **free 40-point audit** checks your store’s speed, SEO, product pages, checkout and tracking — then we walk you through it on a call. [Request it here →](/free-store-audit)', chips: [CHIPS.human, CHIPS.estimate] };
   }
 
   const service = detectService(text);
@@ -182,12 +182,12 @@ export function reply(input: string, ctx: BotContext, env: BotEnv): BotReply {
       return { text: 'Fair question. These come straight from our published [Terms of Service](/terms-of-service):', card: { type: 'guarantees' }, chips: [CHIPS.payment, CHIPS.estimate, CHIPS.human] };
     case 'refund':
       return {
-        text: 'Our refund policy is simple:\n- Cancel before work starts: advance refunded minus 10% admin cost\n- After work starts: unused advance above work done is refunded\n- Monthly services: paid months are non-refundable; 30 days notice after the minimum term\n[Read the full policy →](/refund-and-cancellation-policy)',
+        text: 'Our refund policy is simple:\n- Cancel before work starts: advance refunded minus 10% admin cost\n- After work starts: unused advance above work done is refunded\n- Monthly services: paid months are non-refundable; cancel with 30 days’ notice\n[Read the full policy →](/refund-and-cancellation-policy)',
         chips: [CHIPS.payment, CHIPS.human],
       };
     case 'payment':
       return {
-        text: 'Payments are simple:\n- Projects: **50% advance**, the rest by milestones and in full before go-live\n- Monthly services: billed in advance, **3-month minimum**, then 30 days notice\n- Bank transfer, approved wallets, Payoneer or Wise — in USD, GBP, AED or PKR',
+        text: 'Payments are simple:\n- Projects: **50% advance**, the rest by milestones and in full before go-live\n- Monthly services: billed in advance, **month-to-month, no lock-in** (30 days’ notice)\n- Bank transfer, approved wallets, Payoneer or Wise — in USD, GBP, AED or PKR',
         chips: [CHIPS.estimate, CHIPS.trust, CHIPS.human],
       };
     case 'services':
@@ -199,7 +199,7 @@ export function reply(input: string, ctx: BotContext, env: BotEnv): BotReply {
       return { text: `Every development project includes a **30-day free bug-fix warranty**.${care ? ` After that, a care plan starts at **${price(care)}** for updates, backups, uptime and small fixes.` : ''}`, chips: [CHIPS.trust, CHIPS.human] };
     }
     case 'about':
-      return { text: `**ilyana Digital (Private) Limited** is a 360° e-commerce and technology company based in **Karachi, Pakistan**, working with clients worldwide. [About us →](/about)`, chips: [CHIPS.services, CHIPS.human] };
+      return { text: `**ilyana Digital (Private) Limited** is a 360° e-commerce and technology company. Remote-first, serving clients worldwide. [About us →](/about)`, chips: [CHIPS.services, CHIPS.human] };
     case 'portfolio':
       return { text: "Many client projects are under NDA, so we share relevant case studies on a call, matched to your industry. [See the kind of work we do →](/work)", chips: [CHIPS.human, CHIPS.estimate] };
     case 'greet':

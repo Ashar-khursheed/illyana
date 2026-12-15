@@ -177,8 +177,10 @@ export function Experience() {
       }));
 
       // ---------- Counters ----------
+      // The real number is in the HTML (for Google and link previews); the count-up is visual only.
       $$('[data-count]').forEach(el => {
         const o = { v: 0 };
+        el.textContent = '0';
         ScrollTrigger.create({
           trigger: el, start: 'top 90%', once: true,
           onEnter: () => gsap.to(o, { v: Number(el.dataset.count), duration: 2, ease: 'power3.out', onUpdate: () => { el.textContent = String(Math.round(o.v)); } }),

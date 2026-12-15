@@ -14,7 +14,7 @@ const AI_STAY: Landing['stay'] = {
 
 export const automate: Landing[] = [
   {
-    slug: 'ai-chatbot-development',
+    slug: 'ai-agents-chatbots',
     variant: 'ai',
     group: 'automate',
     nav: 'AI Agents & Chatbots',
@@ -203,7 +203,7 @@ export const automate: Landing[] = [
   },
 
   {
-    slug: 'custom-ai-tools',
+    slug: 'custom-ai-tools-saas',
     variant: 'ai',
     group: 'automate',
     nav: 'Custom AI Tools & SaaS',

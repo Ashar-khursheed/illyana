@@ -74,7 +74,9 @@ export const homeSchema: Field[] = [
     { key: 'lines', label: 'Headline lines (3)', type: 'strings', itemLabel: 'line' },
     { key: 'accent', label: 'Last word (green italic)', type: 'text' },
     { key: 'lede', label: 'Paragraph', type: 'textarea' },
+    { key: 'trust', label: 'Trust line under the buttons', type: 'text' },
   ] },
+  { key: 'clients', label: 'Client names strip', type: 'strings', itemLabel: 'client', hint: 'Shown above the platforms strip. Leave empty to hide.' },
   { key: 'marquee', label: 'Scrolling words', type: 'strings', itemLabel: 'word' },
   { key: 'manifesto', label: 'Manifesto', type: 'textarea' },
   { key: 'pillarCards', label: 'Four pillar cards', type: 'list', itemTitle: 'title', itemLabel: 'card', fields: [
@@ -104,10 +106,15 @@ export const homeSchema: Field[] = [
 ];
 
 export const workSchema: Field[] = [
-  { key: 'items', label: 'Portfolio projects', type: 'list', itemTitle: 'title', itemLabel: 'project', hint: 'Shown on /work. Leave empty to show concept previews only.', fields: [
-    { key: 'title', label: 'Project title', type: 'text' }, { key: 'client', label: 'Client (optional)', type: 'text' },
-    { key: 'category', label: 'Category', type: 'text' }, { key: 'summary', label: 'Summary', type: 'textarea' },
-    { key: 'result', label: 'Result (only real, verifiable numbers)', type: 'text' }, { key: 'url', label: 'Live URL', type: 'url' }, { key: 'image', label: 'Image URL', type: 'url' },
+  { key: 'items', label: 'Portfolio projects', type: 'list', itemTitle: 'client', itemLabel: 'project', hint: 'Shown on /work in this order.', fields: [
+    { key: 'client', label: 'Client', type: 'text' }, { key: 'title', label: 'Card headline', type: 'text' },
+    { key: 'market', label: 'Market', type: 'text', hint: 'e.g. United Kingdom' }, { key: 'flags', label: 'Country flags', type: 'text', hint: 'Country codes: GB, US, PK, AE (e.g. US AE)' },
+    { key: 'engagement', label: 'Engagement', type: 'text' }, { key: 'category', label: 'Industry', type: 'text' },
+    { key: 'tags', label: 'Service tags', type: 'strings', itemLabel: 'tag' },
+    { key: 'summary', label: 'Description (2–3 lines)', type: 'textarea' },
+    { key: 'result', label: 'Result line (only real, verifiable numbers)', type: 'text' },
+    { key: 'url', label: 'Store URL (Visit store →)', type: 'url' }, { key: 'image', label: 'Screenshot URL (desktop + mobile)', type: 'url' },
+    { key: 'caseStudy', label: 'Case study anchor', type: 'text', hint: 'e.g. chase-uk links to /case-studies#chase-uk' },
   ] },
 ];
 
@@ -117,6 +124,7 @@ export const siteSchema: Field[] = [
   { key: 'whatsappLink', label: 'WhatsApp link', type: 'url', hint: 'e.g. https://wa.me/923201241896' },
   { key: 'whatsapp2Display', label: 'Second WhatsApp (shown)', type: 'text', hint: 'Leave empty to hide' },
   { key: 'whatsapp2Link', label: 'Second WhatsApp link', type: 'url', hint: 'e.g. https://wa.me/923127279764' },
+  { key: 'bookingUrl', label: 'Book-a-call link (Calendly etc.)', type: 'url', hint: 'Shows a “Book a 30-min call” box on the Contact page. Leave empty to hide.' },
   { key: 'address', label: 'Office address', type: 'textarea' },
   { key: 'status', label: 'Availability status', type: 'text' },
   { key: 'social', label: 'Social profiles', type: 'object', open: true, fields: [

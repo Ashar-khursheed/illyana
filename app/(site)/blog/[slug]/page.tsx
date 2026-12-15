@@ -77,7 +77,7 @@ export default async function PostPage({ params }: Props) {
         <div className="post__cta" data-reveal>
           <h2>Want us to do this for you?</h2>
           <p>Get a free audit and a written plan with fixed pricing.</p>
-          <a href="/free-audit" className="btn">Get a free audit <span className="arrow">→</span></a>
+          <a href="/free-store-audit" className="btn">Get a free audit <span className="arrow">→</span></a>
         </div>
       </article>
 

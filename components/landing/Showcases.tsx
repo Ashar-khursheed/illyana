@@ -400,10 +400,10 @@ function DashboardShowcase({ copy }: { copy: SceneCopy }) {
   useScene(ref, (mm, el) => {
     const q = (s: string) => el.querySelector(s);
     const build = (tl: gsap.core.Timeline) => {
-      tl.add(counter(q('.db-leads'), 0, 184), 0)
+      tl.add(counter(q('.db-leads'), 96, 184), 0)
         .add(counter(q('.db-cpl'), 42, 18, 1, n => `$${n.toFixed(0)}`), 0)
         .add(counter(q('.db-roas'), 1.2, 4.6, 1, n => `${n.toFixed(1)}x`), 0)
-        .add(counter(q('.db-organic'), 0, 12400), 0)
+        .add(counter(q('.db-organic'), 6200, 12400), 0)
         .fromTo('.db-line', { strokeDashoffset: 1000 }, { strokeDashoffset: 0, duration: 1, ease: 'none' }, 0)
         .fromTo('.db-area', { opacity: 0 }, { opacity: 1, duration: .8, ease: 'none' }, .2)
         .fromTo('.db-funnel i', { scaleX: 0 }, { scaleX: 1, stagger: .08, duration: .7, ease: 'power2.out' }, .1)
@@ -422,10 +422,10 @@ function DashboardShowcase({ copy }: { copy: SceneCopy }) {
           <SceneHead copy={copy} />
         </div>
         <div className="db">
-          <div className="db-tile db-kpi"><span>Qualified leads</span><b className="db-leads">0</b><em>↑ this month</em></div>
+          <div className="db-tile db-kpi"><span>Qualified leads</span><b className="db-leads">96</b><em>↑ this month</em></div>
           <div className="db-tile db-kpi"><span>Cost per lead</span><b className="db-cpl">$42</b><em className="good">↓ lower is better</em></div>
           <div className="db-tile db-kpi"><span>Return on ad spend</span><b className="db-roas">1.2x</b><em>↑ revenue per $1</em></div>
-          <div className="db-tile db-kpi"><span>Organic visits</span><b className="db-organic">0</b><em>↑ from SEO</em></div>
+          <div className="db-tile db-kpi"><span>Organic visits</span><b className="db-organic">6200</b><em>↑ from SEO</em></div>
           <div className="db-tile db-chart">
             <div className="db-head"><span>Leads over 90 days</span><em>Google · Meta · SEO</em></div>
             <svg viewBox="0 0 600 200" preserveAspectRatio="none">
@@ -470,8 +470,8 @@ function StoreShowcase({ copy }: { copy: SceneCopy }) {
           .fromTo('.st-cart__icon', { scale: 1 }, { scale: 1.2, duration: .1, yoyo: true, repeat: 1 }, i * .7 + .75);
       });
       const span = chips.length * .7 + .2;
-      tl.add(counter(el.querySelector('.st-count'), 0, chips.length, span), 0)
-        .add(counter(el.querySelector('.st-rev'), 0, 417, span, n => `$${n.toFixed(0)}`), 0)
+      tl.add(counter(el.querySelector('.st-count'), 1, chips.length, span), 0)
+        .add(counter(el.querySelector('.st-rev'), 129, 417, span, n => `$${n.toFixed(0)}`), 0)
         .fromTo('.st-toast', { opacity: 0, y: 20 }, { opacity: 1, y: 0, stagger: .5, duration: .3 }, 1.2);
       return tl;
     };
@@ -502,7 +502,7 @@ function StoreShowcase({ copy }: { copy: SceneCopy }) {
             ))}
           </div>
           <aside className="st-cart">
-            <div className="st-cart__head"><div className="st-cart__icon">🛒<i className="st-count">0</i></div><div><span>Revenue today</span><b className="st-rev">$0</b></div></div>
+            <div className="st-cart__head"><div className="st-cart__icon">🛒<i className="st-count">1</i></div><div><span>Revenue today</span><b className="st-rev">$129</b></div></div>
             <ul>{products.map((p, i) => <li key={p.n} className={`st-order-${i}`}><i style={{ background: p.c }}>{p.e}</i><span>{p.n}</span><b>${p.p}</b></li>)}</ul>
             <div className="st-toast"><i>↩</i><span><b>Abandoned cart recovered</b>via email flow</span></div>
             <div className="st-toast"><i>💚</i><span><b>Repeat customer</b>2nd order this month</span></div>
@@ -536,8 +536,8 @@ function AiShowcase({ copy }: { copy: SceneCopy }) {
         .fromTo('.ai-core', { scale: .6, opacity: 0 }, { scale: 1, opacity: 1, duration: .6, ease: 'back.out(2)' }, .8)
         .fromTo('.ai-wire--out', { strokeDashoffset: 1 }, { strokeDashoffset: 0, stagger: .15, duration: .8, ease: 'none' }, 1.3)
         .fromTo('.ai-out', { opacity: .25, x: 20 }, { opacity: 1, x: 0, stagger: .15, duration: .4 }, 1.6)
-        .add(counter(el.querySelector('.ai-hours'), 0, 42, 2), .4)
-        .add(counter(el.querySelector('.ai-msgs'), 0, 1240, 2), .4);
+        .add(counter(el.querySelector('.ai-hours'), 12, 42, 2), .4)
+        .add(counter(el.querySelector('.ai-msgs'), 380, 1240, 2), .4);
       return tl;
     };
     mm.add(DESKTOP, () => { build(gsap.timeline({ scrollTrigger: { trigger: '.sc-pin', start: 'top top', end: '+=180%', scrub: 1, pin: true } })); });
@@ -550,8 +550,8 @@ function AiShowcase({ copy }: { copy: SceneCopy }) {
         <div className="sc-copy">
           <SceneHead copy={copy} />
           <div className="ai-stats">
-            <div><b className="ai-hours">0</b><span>hours saved / week</span></div>
-            <div><b className="ai-msgs">0</b><span>messages handled / month</span></div>
+            <div><b className="ai-hours">12</b><span>hours saved / week</span></div>
+            <div><b className="ai-msgs">380</b><span>messages handled / month</span></div>
           </div>
           <small className="db-note">Illustrative example.</small>
         </div>

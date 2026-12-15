@@ -59,7 +59,7 @@ export default async function PricingPage() {
                   <p className="pr-card__time mono">{c.timeline}</p>
                   <ul>{c.includes.split(/,\s*/).map(x => <li key={x}>{x}</li>)}</ul>
                   <div className="pr-card__cta">
-                    <a href="/free-audit" className="btn btn--small">Get a quote</a>
+                    <a href="/free-store-audit" className="btn btn--small">Get a quote</a>
                     {page && <a href={`/${page}`} className="pr-card__more">Details →</a>}
                   </div>
                 </article>

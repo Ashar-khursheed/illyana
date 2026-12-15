@@ -3,7 +3,20 @@
 import { ReactNode, RefObject, useEffect, useRef } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import type { Variant } from '@/lib/landings';
+import type { Landing, Variant } from '@/lib/landing-types';
+import { Price } from '../Region';
+
+type SceneCopy = Landing['scene'];
+
+function SceneHead({ copy }: { copy: SceneCopy }) {
+  return (
+    <>
+      <p className="mono">{copy.kicker}</p>
+      <h2>{copy.title} <em className="serif">{copy.accent}</em></h2>
+      {copy.sub && <p className="sc-sub">{copy.sub}</p>}
+    </>
+  );
+}
 
 /**
  * Category-specific visuals for landing pages. Each variant gets its own hero visual (looping CSS motion)
@@ -113,7 +126,8 @@ function AppStats() {
 /* =====================================================================
    HERO VISUALS (looping, no scroll needed)
    ===================================================================== */
-export function HeroVisual({ variant, from }: { variant: Variant; from: string }) {
+export function HeroVisual({ variant, fromId }: { variant: Variant; fromId?: string }) {
+  const price = fromId ? <div className="hv-price">From <b><Price id={fromId} /></b></div> : null;
   switch (variant) {
     case 'website':
       return (
@@ -129,7 +143,7 @@ export function HeroVisual({ variant, from }: { variant: Variant; from: string }
           <div className="hv-badge hv-badge--speed"><svg viewBox="0 0 36 36"><circle cx="18" cy="18" r="15" /><circle className="hv-ring" cx="18" cy="18" r="15" /></svg><b>98</b><span>Performance</span></div>
           <div className="hv-chip hv-chip--a">⚡ Loads in 0.8s</div>
           <div className="hv-chip hv-chip--b">✓ SEO-ready</div>
-          <div className="hv-price">From <b>{from}</b></div>
+          {price}
         </div>
       );
     case 'mobile':
@@ -138,7 +152,7 @@ export function HeroVisual({ variant, from }: { variant: Variant; from: string }
           <Phone className="hv-mobile__phone"><div className="hv-cycle"><AppHome /><AppShop /><AppTrack /></div></Phone>
           <div className="hv-toast hv-toast--a"><i>🔔</i><span><b>New order</b>2 items · $148</span></div>
           <div className="hv-toast hv-toast--b"><i>⭐</i><span><b>4.9 rating</b>App Store</span></div>
-          <div className="hv-price">From <b>{from}</b></div>
+          {price}
         </div>
       );
     case 'brand':
@@ -149,7 +163,7 @@ export function HeroVisual({ variant, from }: { variant: Variant; from: string }
           </div>
           <div className="hv-brand__swatches">{['#0E0E10', '#0E7C5A', '#5FD3A8', '#F4F3EE', '#E8DCC8'].map(c => <i key={c} style={{ background: c }} />)}</div>
           <div className="hv-brand__type"><b>Aa</b><span>Inter Tight · Instrument Serif</span></div>
-          <div className="hv-price">From <b>{from}</b></div>
+          {price}
         </div>
       );
     case 'marketing':
@@ -166,7 +180,7 @@ export function HeroVisual({ variant, from }: { variant: Variant; from: string }
           </div>
           <div className="hv-chip hv-chip--a">↓ Cost per lead</div>
           <div className="hv-chip hv-chip--b">↑ ROAS</div>
-          <div className="hv-price">From <b>{from}</b></div>
+          {price}
           <small className="hv-note">Illustrative dashboard</small>
         </div>
       );
@@ -181,7 +195,25 @@ export function HeroVisual({ variant, from }: { variant: Variant; from: string }
           <div className="hv-store__cart"><span>🛒</span><i>3</i></div>
           <div className="hv-toast hv-toast--a"><i>💸</i><span><b>New order</b>$148.00</span></div>
           <div className="hv-toast hv-toast--b"><i>↩</i><span><b>Cart recovered</b>$89.00</span></div>
-          <div className="hv-price">From <b>{from}</b></div>
+          {price}
+        </div>
+      );
+    case 'ai':
+      return (
+        <div className="hv hv-ai" aria-hidden="true">
+          <div className="hv-ai__chat">
+            <div className="hv-ai__head"><i className="hv-ai__avatar">✦</i><div><b>Store assistant</b><span>WhatsApp · online</span></div></div>
+            <div className="hv-ai__msgs">
+              <p className="m in">Hi! Where is my order #1042?</p>
+              <p className="m out">It shipped today 🚚 Tracking is on its way to your WhatsApp.</p>
+              <p className="m in">Can I change the size to M?</p>
+              <p className="m out">Done — I’ve asked our team to swap it. You’ll get a confirmation shortly.</p>
+              <p className="m typing"><i /><i /><i /></p>
+            </div>
+          </div>
+          <div className="hv-chip hv-chip--a">⚡ Replied in seconds</div>
+          <div className="hv-chip hv-chip--b">👤 Human handover</div>
+          {price}
         </div>
       );
   }
@@ -190,7 +222,7 @@ export function HeroVisual({ variant, from }: { variant: Variant; from: string }
 /* =====================================================================
    SCROLL SHOWCASES
    ===================================================================== */
-function LaptopShowcase() {
+function LaptopShowcase({ copy }: { copy: SceneCopy }) {
   const ref = useRef<HTMLElement>(null);
   useScene(ref, (mm, el) => {
     const page = el.querySelector<HTMLElement>('.lt-page')!;
@@ -217,8 +249,7 @@ function LaptopShowcase() {
     <section ref={ref} className="sc sc-laptop" aria-label="Website build preview">
       <div className="sc-pin">
         <div className="sc-copy">
-          <p className="mono">Scroll to open</p>
-          <h2>Watch your new website <em className="serif">come alive.</em></h2>
+          <SceneHead copy={copy} />
         </div>
         <div className="lt-stage">
           <div className="laptop">
@@ -256,7 +287,7 @@ function LaptopShowcase() {
   );
 }
 
-function PhoneShowcase() {
+function PhoneShowcase({ copy }: { copy: SceneCopy }) {
   const ref = useRef<HTMLElement>(null);
   useScene(ref, (mm) => {
     mm.add(DESKTOP, () => {
@@ -285,8 +316,7 @@ function PhoneShowcase() {
     <section ref={ref} className="sc sc-phone" aria-label="App preview">
       <div className="sc-pin">
         <div className="sc-copy">
-          <p className="mono">One codebase · every device</p>
-          <h2>Built once. <em className="serif">Loved everywhere.</em></h2>
+          <SceneHead copy={copy} />
           <ol className="pp-steps">
             <li className="pp-step-1"><b>01</b>Design that feels native on iOS and Android</li>
             <li className="pp-step-2"><b>02</b>Payments, push and real-time features</li>
@@ -310,7 +340,7 @@ function PhoneShowcase() {
   );
 }
 
-function BrandShowcase() {
+function BrandShowcase({ copy }: { copy: SceneCopy }) {
   const ref = useRef<HTMLElement>(null);
   useScene(ref, (mm) => {
     const build = (tl: gsap.core.Timeline) => tl
@@ -337,8 +367,7 @@ function BrandShowcase() {
     <section ref={ref} className="sc sc-brand" aria-label="Brand identity preview">
       <div className="sc-pin">
         <div className="sc-copy">
-          <p className="mono">From scattered to unforgettable</p>
-          <h2>Watch a brand <em className="serif">take shape.</em></h2>
+          <SceneHead copy={copy} />
           <ol className="bs-steps">
             <li className="bs-step bs-step-1"><b>01</b>A mark built from your story</li>
             <li className="bs-step bs-step-2"><b>02</b>A palette and type system that is yours</li>
@@ -366,7 +395,7 @@ function BrandShowcase() {
   );
 }
 
-function DashboardShowcase() {
+function DashboardShowcase({ copy }: { copy: SceneCopy }) {
   const ref = useRef<HTMLElement>(null);
   useScene(ref, (mm, el) => {
     const q = (s: string) => el.querySelector(s);
@@ -390,9 +419,7 @@ function DashboardShowcase() {
     <section ref={ref} className="sc sc-dash" aria-label="Marketing dashboard preview">
       <div className="sc-pin">
         <div className="sc-copy">
-          <p className="mono">Your live growth dashboard</p>
-          <h2>Every channel. Every lead. <em className="serif">One screen.</em></h2>
-          <p className="sc-sub">This is how your results look every week — leads up, cost per lead down, all in accounts you own.</p>
+          <SceneHead copy={copy} />
         </div>
         <div className="db">
           <div className="db-tile db-kpi"><span>Qualified leads</span><b className="db-leads">0</b><em>↑ this month</em></div>
@@ -426,7 +453,7 @@ function DashboardShowcase() {
   );
 }
 
-function StoreShowcase() {
+function StoreShowcase({ copy }: { copy: SceneCopy }) {
   const ref = useRef<HTMLElement>(null);
   useScene(ref, (mm, el) => {
     const cart = el.querySelector<HTMLElement>('.st-cart__icon')!;
@@ -462,9 +489,7 @@ function StoreShowcase() {
     <section ref={ref} className="sc sc-store" aria-label="Store growth preview">
       <div className="sc-pin">
         <div className="sc-copy">
-          <p className="mono">Traffic → cart → checkout → repeat</p>
-          <h2>Turn browsers into <em className="serif">buyers.</em></h2>
-          <p className="sc-sub">Shopping ads bring the right shoppers, a faster store converts them, and automated flows bring them back.</p>
+          <SceneHead copy={copy} />
         </div>
         <div className="st">
           <div className="st-grid">
@@ -489,12 +514,72 @@ function StoreShowcase() {
   );
 }
 
-export function Showcase({ variant }: { variant: Variant }) {
+/** AI & automation: messages and orders flow into an agent, which fires actions across your tools. */
+const AI_IN = [
+  { icon: '💬', label: 'WhatsApp message', y: 120 },
+  { icon: '🛒', label: 'New order', y: 300 },
+  { icon: '🌐', label: 'Website chat', y: 480 },
+];
+const AI_OUT = [
+  { icon: '✅', label: 'Reply sent', y: 84 },
+  { icon: '📦', label: 'Courier booked', y: 228 },
+  { icon: '📊', label: 'Sheet / CRM updated', y: 372 },
+  { icon: '📧', label: 'Daily report emailed', y: 516 },
+];
+
+function AiShowcase({ copy }: { copy: SceneCopy }) {
+  const ref = useRef<HTMLElement>(null);
+  useScene(ref, (mm, el) => {
+    const build = (tl: gsap.core.Timeline) => {
+      tl.fromTo('.ai-in', { opacity: 0, x: -30 }, { opacity: 1, x: 0, stagger: .15, duration: .5 })
+        .fromTo('.ai-wire--in', { strokeDashoffset: 1 }, { strokeDashoffset: 0, stagger: .12, duration: .8, ease: 'none' }, .3)
+        .fromTo('.ai-core', { scale: .6, opacity: 0 }, { scale: 1, opacity: 1, duration: .6, ease: 'back.out(2)' }, .8)
+        .fromTo('.ai-wire--out', { strokeDashoffset: 1 }, { strokeDashoffset: 0, stagger: .15, duration: .8, ease: 'none' }, 1.3)
+        .fromTo('.ai-out', { opacity: .25, x: 20 }, { opacity: 1, x: 0, stagger: .15, duration: .4 }, 1.6)
+        .add(counter(el.querySelector('.ai-hours'), 0, 42, 2), .4)
+        .add(counter(el.querySelector('.ai-msgs'), 0, 1240, 2), .4);
+      return tl;
+    };
+    mm.add(DESKTOP, () => { build(gsap.timeline({ scrollTrigger: { trigger: '.sc-pin', start: 'top top', end: '+=180%', scrub: 1, pin: true } })); });
+    mm.add(MOBILE, () => { build(gsap.timeline({ scrollTrigger: { trigger: '.ai-stage', start: 'top 75%' }, defaults: { ease: 'power2.out' } })); });
+  });
+  const wire = (x1: number, y1: number, x2: number, y2: number) => `M${x1} ${y1} C ${(x1 + x2) / 2} ${y1}, ${(x1 + x2) / 2} ${y2}, ${x2} ${y2}`;
+  return (
+    <section ref={ref} className="sc sc-ai" aria-label="AI automation preview">
+      <div className="sc-pin">
+        <div className="sc-copy">
+          <SceneHead copy={copy} />
+          <div className="ai-stats">
+            <div><b className="ai-hours">0</b><span>hours saved / week</span></div>
+            <div><b className="ai-msgs">0</b><span>messages handled / month</span></div>
+          </div>
+          <small className="db-note">Illustrative example.</small>
+        </div>
+        <div className="ai-stage">
+          <svg className="ai-wires" viewBox="0 0 1000 600" preserveAspectRatio="none" aria-hidden="true">
+            {AI_IN.map(n => <path key={n.label} className="ai-wire ai-wire--in" pathLength={1} d={wire(190, n.y, 440, 300)} />)}
+            {AI_OUT.map(n => <path key={n.label} className="ai-wire ai-wire--out" pathLength={1} d={wire(560, 300, 800, n.y)} />)}
+          </svg>
+          <div className="ai-col ai-col--in">
+            {AI_IN.map(n => <div key={n.label} className="ai-node ai-in" style={{ top: `${(n.y / 600) * 100}%` }}><i>{n.icon}</i>{n.label}</div>)}
+          </div>
+          <div className="ai-core"><span>✦</span><b>AI agent</b><em>reads · decides · acts</em></div>
+          <div className="ai-col ai-col--out">
+            {AI_OUT.map(n => <div key={n.label} className="ai-node ai-out" style={{ top: `${(n.y / 600) * 100}%` }}><i>{n.icon}</i>{n.label}</div>)}
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+export function Showcase({ variant, copy }: { variant: Variant; copy: SceneCopy }) {
   switch (variant) {
-    case 'website': return <LaptopShowcase />;
-    case 'mobile': return <PhoneShowcase />;
-    case 'brand': return <BrandShowcase />;
-    case 'marketing': return <DashboardShowcase />;
-    case 'store': return <StoreShowcase />;
+    case 'website': return <LaptopShowcase copy={copy} />;
+    case 'mobile': return <PhoneShowcase copy={copy} />;
+    case 'brand': return <BrandShowcase copy={copy} />;
+    case 'marketing': return <DashboardShowcase copy={copy} />;
+    case 'store': return <StoreShowcase copy={copy} />;
+    case 'ai': return <AiShowcase copy={copy} />;
   }
 }

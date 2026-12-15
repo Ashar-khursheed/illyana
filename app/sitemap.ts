@@ -1,11 +1,37 @@
 import type { MetadataRoute } from 'next';
+import { getLegalPages, getPublishedPosts, getSeoMap, getServices, getSettings } from '@/lib/data';
 import { site } from '@/lib/site';
-import { landings } from '@/lib/landings';
 
-export default function sitemap(): MetadataRoute.Sitemap {
-  return [
-    { url: site.url, lastModified: new Date(), changeFrequency: 'weekly', priority: 1 },
-    ...landings.map(l => ({ url: `${site.url}/${l.slug}`, lastModified: new Date(), changeFrequency: 'monthly' as const, priority: 0.9 })),
-    { url: `${site.url}/llms.txt`, lastModified: new Date(), changeFrequency: 'monthly', priority: 0.3 },
+type Freq = NonNullable<MetadataRoute.Sitemap[number]['changeFrequency']>;
+export const revalidate = 3600;
+
+/** Built from live content. Admin → SEO can remove a URL or change its priority and frequency. */
+export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
+  const [services, posts, legal, seo, settings] = await Promise.all([getServices(), getPublishedPosts(), getLegalPages(), getSeoMap(), getSettings()]);
+  const now = new Date();
+  const entries: { path: string; priority: number; changeFrequency: Freq; lastModified?: Date }[] = [
+    { path: '/', priority: 1, changeFrequency: 'weekly' },
+    { path: '/services', priority: 0.9, changeFrequency: 'monthly' },
+    { path: '/pricing', priority: 0.9, changeFrequency: 'monthly' },
+    { path: '/free-audit', priority: 0.9, changeFrequency: 'monthly' },
+    { path: '/work', priority: 0.7, changeFrequency: 'monthly' },
+    { path: '/about', priority: 0.7, changeFrequency: 'monthly' },
+    { path: '/resources', priority: 0.6, changeFrequency: 'monthly' },
+    { path: '/blog', priority: 0.8, changeFrequency: 'weekly' },
+    ...services.map(s => ({ path: `/${s.slug}`, priority: 0.9, changeFrequency: 'monthly' as Freq })),
+    ...posts.map(p => ({ path: `/blog/${p.slug}`, priority: 0.7, changeFrequency: 'monthly' as Freq, lastModified: new Date(p.updatedAt) })),
+    ...legal.map(l => ({ path: `/${l.slug}`, priority: 0.3, changeFrequency: 'yearly' as Freq, lastModified: new Date(l.updatedAt) })),
+    ...settings.sitemapExtra.filter(Boolean).map(u => ({ path: u, priority: 0.5, changeFrequency: 'monthly' as Freq })),
   ];
+  return entries
+    .filter(e => seo[e.path]?.inSitemap !== false && !seo[e.path]?.noindex)
+    .map(e => {
+      const o = seo[e.path];
+      return {
+        url: e.path.startsWith('http') ? e.path : `${site.url}${e.path === '/' ? '' : e.path}`,
+        lastModified: e.lastModified ?? now,
+        changeFrequency: (o?.changefreq as Freq) || e.changeFrequency,
+        priority: o ? o.priority : e.priority,
+      };
+    });
 }

@@ -1,49 +1,53 @@
-import { faqs, partnership, pillars, sectors, services, steps } from '@/lib/content';
-import { formatRange, pricing } from '@/lib/knowledge';
+import { groups, priceText } from '@/lib/catalog';
+import { getCatalog, getHome, getPublishedPosts, getServices, getSettings } from '@/lib/data';
+import { serviceMenu } from '@/lib/landings';
 import { site } from '@/lib/site';
-import { landings } from '@/lib/landings';
 
 // llms.txt — a plain-text brief that AI answer engines (ChatGPT, Claude, Perplexity, Gemini) can quote.
-// Built from the same content as the page, so it never drifts.
-export const dynamic = 'force-static';
+// Built from the same live content as the website, so it never drifts.
+export const revalidate = 3600;
 
-export function GET() {
+export async function GET() {
+  const [services, catalog, home, settings, posts] = await Promise.all([getServices(), getCatalog(), getHome(), getSettings(), getPublishedPosts()]);
   const body = `# ${site.legalName}
 
 > ${site.description}
 
 Website: ${site.url}
-Contact: ${site.email} (a senior lead replies within 4 business hours)
+Email: ${settings.email}
+WhatsApp: ${settings.whatsappDisplay}
+Office: ${settings.address}
 
 ## Services
-${services.map(s => `- ${s.title}: ${s.body}`).join('\n')}
+${serviceMenu(services).map(g => `### ${g.name} — ${g.tagline}\n${g.items.map(s => `- [${s.nav}](${site.url}/${s.slug}): ${s.metaDescription}`).join('\n')}`).join('\n\n')}
 
-## Starting prices (USD, final fixed quote after a free discovery call)
-${pricing.map(p => `- ${p.label}: ${formatRange(p)} — ${p.weeks}. ${p.note}`).join('\n')}
+## Pricing (starting prices; Global in USD, Pakistan in PKR)
+${groups.map(g => `### ${g.name} (${g.billing})\n${catalog.filter(c => c.group === g.id).map(c => `- ${c.name}: ${priceText(c, 'global')} | ${priceText(c, 'pk')} — ${c.includes}. Timeline: ${c.timeline}.`).join('\n')}`).join('\n\n')}
+
+Payment terms: 50% advance for projects, balance by milestones and in full before go-live. Monthly services are billed in advance with a 3-month minimum, then 30 days notice. Prices exclude taxes, third-party costs and ad spend.
 
 ## How we work
-${steps.map(s => `- ${s.when} — ${s.title}: ${s.body}`).join('\n')}
+${home.steps.map(s => `- ${s.when} — ${s.title}: ${s.body}`).join('\n')}
 
-## Guarantees
-- 100% source code and IP ownership transferred to the client
-- Fixed written proposal within 48 hours of the discovery call
-- 30-day free bug-fix warranty after launch
-- Maximum 4-hour response time on business days
-${pillars.map(p => `- ${p.title}: ${p.body}`).join('\n')}
+## Principles
+${home.pillars.map(p => `- ${p.title}: ${p.body}`).join('\n')}
 
 ## Partnership
-${partnership.title} ${partnership.accent} ${partnership.lede}
-${partnership.models.map(m => `- ${m.tag}: ${m.body}`).join('\n')}
-${partnership.note}
+${home.partnership.title} ${home.partnership.accent} ${home.partnership.lede}
+${home.partnership.models.map(m => `- ${m.tag}: ${m.body}`).join('\n')}
 
-## Specialist services
-${landings.map(l => `- [${l.metaTitle}](${site.url}/${l.slug}): ${l.metaDescription} Strategy: ${l.framework.name} — ${l.framework.phases.map(p => `${p.when} ${p.title}`).join(', ')}. ${l.stay.headline} Packages: ${l.packages.map(p => `${p.name} $${p.price}${p.unit ?? ''}`).join(', ')}.`).join('\n')}
+## Guides
+${posts.map(p => `- [${p.title}](${site.url}/blog/${p.slug}): ${p.excerpt}`).join('\n')}
 
-## Sectors
-${sectors.map(s => `- ${s.title}: ${s.body}`).join('\n')}
+## Policies
+- Privacy Policy: ${site.url}/privacy-policy
+- Terms of Service: ${site.url}/terms-of-service
+- Refund & Cancellation Policy: ${site.url}/refund-and-cancellation-policy
+- Cookie Policy: ${site.url}/cookie-policy
+- Disclaimer: ${site.url}/disclaimer
 
 ## FAQ
-${faqs.map(f => `### ${f.q}\n${f.a}`).join('\n\n')}
+${home.faqs.map(f => `### ${f.q}\n${f.a}`).join('\n\n')}
 `;
   return new Response(body, { headers: { 'Content-Type': 'text/plain; charset=utf-8' } });
 }

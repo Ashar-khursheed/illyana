@@ -31,8 +31,7 @@ export function LandingFx() {
     const cleanups: (() => void)[] = [];
     const ctx = gsap.context(() => {
       gsap.timeline({ defaults: { ease: 'expo.out', duration: 1.3 } })
-        .fromTo('.lp-hero .reveal-up', { y: 28, opacity: 0 }, { y: 0, opacity: 1, stagger: .09 })
-        .from('.lp-hero__card', { y: 40, opacity: 0, scale: .97 }, .25);
+        .fromTo('.reveal-up', { y: 28, opacity: 0 }, { y: 0, opacity: 1, stagger: .09 });
 
       ScrollTrigger.batch('[data-reveal]', {
         start: 'top 90%',

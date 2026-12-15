@@ -1,9 +1,10 @@
-import { CONTACT_EMAIL, services } from './content';
-import { formatRange, priceById } from './knowledge';
+import { CatalogItem, priceText, Region } from './catalog';
+import { CONTACT_EMAIL } from './content';
+import { WHATSAPP_DISPLAY, WHATSAPP_LINK } from './site';
 
 /**
  * Free, fully in-browser assistant: keyword intent matching over the site's own knowledge.
- * No paid API — every answer comes from lib/content.ts and lib/knowledge.ts.
+ * No paid API — prices come from the live price list, in the visitor's region.
  */
 
 export type Card =
@@ -15,65 +16,85 @@ export type Card =
   | { type: 'process' };
 
 export type BotReply = { text: string; card?: Card; chips?: string[] };
-
 export type BotContext = { name?: string; email?: string; lastService?: string };
+export type BotEnv = { catalog: CatalogItem[]; region: Region };
 
 export const CHIPS = {
   estimate: 'Get a price estimate',
-  services: 'What do you build?',
+  services: 'What do you offer?',
   timeline: 'How long does it take?',
   trust: 'Why trust ilyana?',
   human: 'Talk to a human',
   process: 'How do you work?',
   payment: 'How do payments work?',
   partner: 'Can we partner?',
+  audit: 'Get a free store audit',
 };
 
-const START_CHIPS = [CHIPS.estimate, CHIPS.services, CHIPS.partner, CHIPS.human];
+const START_CHIPS = [CHIPS.estimate, CHIPS.services, CHIPS.audit, CHIPS.human];
+
+/** Catalog item → the service page that explains it. */
+export const SERVICE_PAGE: Record<string, string> = {
+  landing: 'website-development-company', business: 'website-development-company', care: 'website-development-company',
+  'shopify-starter': 'shopify-store-development', 'shopify-growth': 'shopify-store-development', webapp: 'mobile-app-development-company',
+  mobile: 'mobile-app-development-company', 'brand-starter': 'branding-agency', 'brand-full': 'branding-agency',
+  'social-starter': 'social-media-marketing', 'social-growth': 'social-media-marketing', 'seo-local': 'seo-services', 'seo-ecom': 'seo-services',
+  'google-ads': 'google-ads-management', performance: 'digital-marketing-agency', 'growth-360': 'digital-marketing-agency',
+  listing: 'product-listing-catalog-management', 'store-starter': 'ecommerce-store-management', 'store-pro': 'ecommerce-store-management',
+  marketplace: 'marketplace-management', specialist: 'dedicated-ecommerce-team', audit: 'shopify-store-audit',
+  chatbot: 'ai-chatbot-development', 'ai-content': 'ai-product-content', automation: 'business-automation', 'custom-ai': 'custom-ai-tools',
+};
 
 const has = (text: string, words: string[]) =>
   words.reduce((n, w) => n + (new RegExp(`(^|[^a-z])${w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}([^a-z]|$)`).test(text) ? 1 : 0), 0);
 
-// Order matters: more specific project types are checked first ("web app" before "app", etc.).
+// Order matters: more specific phrases are checked first ("store management" before "store").
 const SERVICE_WORDS: [string, string[]][] = [
-  ['ecomgrowth', ['ecommerce marketing', 'e-commerce marketing', 'store marketing', 'shopify marketing', 'marketing for my store', 'more sales', 'increase sales', 'online sales', 'abandoned cart', 'google shopping']],
-  ['ads', ['ads', 'google ads', 'facebook ads', 'meta ads', 'instagram ads', 'tiktok ads', 'ppc', 'ad campaign', 'paid ads', 'advertising']],
-  ['social', ['social media', 'instagram', 'tiktok', 'facebook page', 'linkedin', 'content creation', 'posts']],
+  ['audit', ['audit', 'review my store', 'check my store', 'store review']],
+  ['marketplace', ['daraz', 'amazon', 'ebay', 'marketplace', 'marketplaces']],
+  ['store-starter', ['store management', 'manage my store', 'run my store', 'manage store', 'inventory', 'store manager']],
+  ['specialist', ['dedicated', 'outsource', 'staff', 'team member', 'full-time', 'full time', 'virtual assistant']],
+  ['ai-content', ['product descriptions', 'product content', 'ai content', 'descriptions']],
+  ['listing', ['product listing', 'listing', 'listings', 'catalog', 'upload products', 'product upload']],
+  ['performance', ['ecommerce marketing', 'e-commerce marketing', 'store marketing', 'shopify marketing', 'more sales', 'increase sales', 'performance marketing', 'roas']],
+  ['google-ads', ['google ads', 'sem', 'ppc', 'shopping ads', 'pmax', 'search ads']],
+  ['social-starter', ['social media', 'instagram', 'tiktok', 'facebook page', 'linkedin', 'reels', 'posts', 'content creation']],
+  ['growth-360', ['360', 'full marketing', 'everything marketing', 'account manager']],
   ['landing', ['landing page', 'landing', 'one page', 'one-page', 'single page']],
-  ['ai', ['ai', 'chatbot', 'chat bot', 'bot', 'automation', 'automate', 'gpt', 'llm', 'machine learning', 'agent']],
-  ['ecommerce', ['ecommerce', 'e-commerce', 'online store', 'store', 'shop', 'shopify', 'woocommerce', 'sell online', 'marketplace']],
-  ['webapp', ['web app', 'webapp', 'saas', 'portal', 'dashboard', 'crm', 'erp', 'software', 'platform', 'mvp', 'booking system', 'management system']],
-  ['brand', ['logo', 'brand', 'branding', 'identity', 'ui', 'ux', 'ui/ux', 'figma', 'graphic design', 'ui design', 'ux design']],
-  ['growth', ['seo', 'marketing', 'digital marketing', 'growth', 'ranking', 'google ranking', 'traffic', 'leads']],
-  ['care', ['maintenance', 'maintain', 'care plan', 'support plan', 'retainer']],
+  ['automation', ['automation', 'automate', 'courier booking', 'google sheets', 'sheets', 'workflow', 'zapier', 'n8n']],
+  ['chatbot', ['chatbot', 'chat bot', 'bot', 'whatsapp bot', 'ai agent', 'agent']],
+  ['custom-ai', ['ai tool', 'custom ai', 'gpt', 'llm', 'machine learning', 'ai saas', 'ai']],
+  ['shopify-starter', ['ecommerce', 'e-commerce', 'online store', 'store', 'shop', 'shopify', 'woocommerce', 'sell online']],
+  ['webapp', ['web app', 'webapp', 'saas', 'portal', 'dashboard', 'crm', 'erp', 'software', 'platform', 'mvp', 'booking system']],
+  ['brand-starter', ['logo', 'brand', 'branding', 'identity', 'ui', 'ux', 'ui/ux', 'figma', 'graphic design']],
+  ['seo-local', ['seo', 'google ranking', 'ranking', 'rank', 'traffic', 'google maps', 'google business']],
+  ['performance', ['marketing', 'digital marketing', 'ads', 'facebook ads', 'meta ads', 'advertising', 'leads']],
+  ['care', ['maintenance', 'maintain', 'care plan', 'support plan', 'hosting']],
   ['mobile', ['mobile app', 'mobile', 'app', 'apps', 'android', 'ios', 'iphone', 'flutter', 'react native', 'play store', 'app store']],
-  ['cloud', ['cloud', 'devops', 'hosting', 'server', 'servers', 'kubernetes', 'deployment', 'infrastructure', 'ci/cd']],
-  ['business', ['website', 'web site', 'site', 'wordpress', 'cms', 'blog', 'portfolio website', 'company website', 'web']],
+  ['business', ['website', 'web site', 'site', 'wordpress', 'cms', 'blog', 'company website', 'web']],
 ];
 
 const INTENTS: Record<string, string[]> = {
-  greet: ['hi', 'hello', 'hey', 'hiya', 'good morning', 'good evening', 'salam', 'assalam', 'yo'],
-  thanks: ['thanks', 'thank you', 'thx', 'appreciate', 'great', 'awesome', 'perfect', 'cool'],
+  greet: ['hi', 'hello', 'hey', 'hiya', 'good morning', 'good evening', 'salam', 'assalam', 'aoa', 'yo'],
+  thanks: ['thanks', 'thank you', 'thx', 'appreciate', 'great', 'awesome', 'perfect', 'cool', 'shukriya'],
   bye: ['bye', 'goodbye', 'see you', 'that is all', "that's all", 'nothing else'],
-  partnership: ['partner', 'partners', 'partnership', 'equity', 'revenue share', 'co-founder', 'cofounder', 'technical founder', 'invest', 'investment', 'investor', 'run my business', 'run the business', 'joint venture', 'long term', 'long-term', 'together'],
-  cheap: ['cheap', 'cheaper', 'discount', 'low budget', 'small budget', 'tight budget', 'affordable', 'lower price', 'budget is low', 'budget is tight', 'limited budget', 'not much budget', 'low cost'],
-  pricing: ['price', 'pricing', 'cost', 'costs', 'how much', 'rate', 'rates', 'budget', 'quote', 'estimate', 'charge', 'charges', 'fee', 'fees', 'expensive', 'afford', '$', 'usd', 'dollars'],
+  partnership: ['partner', 'partners', 'partnership', 'equity', 'revenue share', 'co-founder', 'cofounder', 'invest', 'investment', 'investor', 'run my business', 'run the business', 'joint venture', 'long term', 'together'],
+  cheap: ['cheap', 'cheaper', 'discount', 'low budget', 'small budget', 'tight budget', 'affordable', 'lower price', 'budget is low', 'limited budget', 'low cost'],
+  pricing: ['price', 'pricing', 'cost', 'costs', 'how much', 'rate', 'rates', 'budget', 'quote', 'estimate', 'charge', 'charges', 'fee', 'fees', 'expensive', 'afford', '$', 'usd', 'pkr', 'rupees', 'dollars', 'kitna', 'kitne'],
   timeline: ['how long', 'timeline', 'deadline', 'weeks', 'days', 'months', 'how fast', 'urgent', 'asap', 'quickly', 'turnaround', 'when can'],
-  process: ['process', 'how do you work', 'how does it work', 'steps', 'workflow', 'method', 'methodology', 'approach', 'sprint'],
-  trust: ['trust', 'guarantee', 'guarantees', 'warranty', 'ownership', 'own the code', 'source code', 'nda', 'safe', 'secure', 'security', 'refund', 'legit', 'reliable', 'scam', 'why you', 'why ilyana', 'why should'],
-  payment: ['payment', 'payments', 'pay', 'milestone', 'milestones', 'advance', 'upfront', 'installment', 'invoice', 'deposit'],
-  services: ['services', 'service', 'what do you do', 'what do you build', 'what can you', 'offer', 'capabilities', 'expertise', 'specialize'],
+  process: ['process', 'how do you work', 'how does it work', 'steps', 'method', 'approach'],
+  trust: ['trust', 'guarantee', 'guarantees', 'warranty', 'ownership', 'own the code', 'source code', 'nda', 'safe', 'secure', 'legit', 'reliable', 'scam', 'why you', 'why ilyana', 'why should'],
+  refund: ['refund', 'refunds', 'cancel', 'cancellation', 'money back'],
+  payment: ['payment', 'payments', 'pay', 'milestone', 'milestones', 'advance', 'upfront', 'installment', 'invoice', 'deposit', 'bank transfer'],
+  services: ['services', 'service', 'what do you do', 'what do you offer', 'what can you', 'offer', 'capabilities', 'expertise'],
   contact: ['contact', 'call', 'meeting', 'meet', 'human', 'person', 'someone', 'talk', 'speak', 'phone', 'number', 'whatsapp', 'email you', 'reach', 'consultation', 'book'],
-  tech: ['react', 'next.js', 'nextjs', 'node', 'laravel', 'php', 'python', 'django', 'tech stack', 'stack', 'technology', 'technologies', 'framework', 'aws', 'firebase'],
   support: ['support', 'after launch', 'bug', 'bugs', 'updates', 'fix'],
-  about: ['who are you', 'about you', 'about ilyana', 'company', 'location', 'located', 'office', 'address', 'where are you', 'team size', 'how many people', 'country'],
+  about: ['who are you', 'about you', 'about ilyana', 'company', 'location', 'located', 'office', 'address', 'where are you', 'karachi', 'pakistan', 'country'],
   portfolio: ['portfolio', 'previous work', 'past work', 'case study', 'case studies', 'samples', 'examples', 'clients', 'past projects', 'your work'],
-  sectors: ['industry', 'industries', 'sector', 'sectors', 'fintech', 'healthcare', 'health', 'education', 'edtech', 'real estate', 'logistics', 'retail', 'restaurant'],
 };
 
 const EMAIL_RE = /[\w.+-]+@[\w-]+\.[\w.-]+/;
 const NAME_RE = /\b(?:my name is|i am|i'm|this is|name's)\s+([a-z][a-z'-]{1,30}(?:\s+[a-z][a-z'-]{1,30})?)/i;
-
 const cap = (s: string) => s.replace(/\b\w/g, c => c.toUpperCase());
 
 export function detectService(text: string) {
@@ -91,20 +112,17 @@ function topIntent(text: string) {
   return best;
 }
 
-const serviceBlurb = (id: string) => {
-  const p = priceById(id)!;
-  const svc = services.find(s => s.title.toLowerCase().includes(p.label.split(' ')[0].toLowerCase()));
-  return svc?.body ?? p.note;
-};
-
 export const WELCOME: BotReply = {
-  text: "Hi, I'm **Ila** — ilyana's project assistant. 👋\nI can explain what we build, give you a **price estimate in 3 taps**, or connect you with a senior lead.",
+  text: "Hi, I'm **Ila** — ilyana's assistant. 👋\nWe build, grow, run and automate online businesses. I can give you a **price estimate in 3 taps**, book a **free store audit**, or connect you with a person.",
   chips: START_CHIPS,
 };
 
 /** Produces the next assistant reply and updates the shared context in place. */
-export function reply(input: string, ctx: BotContext): BotReply {
+export function reply(input: string, ctx: BotContext, env: BotEnv): BotReply {
   const text = input.toLowerCase().trim();
+  const find = (id?: string) => env.catalog.find(c => c.id === id);
+  const price = (c: CatalogItem) => priceText(c, env.region);
+  const link = (id: string) => (SERVICE_PAGE[id] ? ` [See details →](/${SERVICE_PAGE[id]})` : '');
 
   // ---- Lead details typed straight into the chat ----
   const email = input.match(EMAIL_RE)?.[0];
@@ -112,14 +130,14 @@ export function reply(input: string, ctx: BotContext): BotReply {
   if (name) ctx.name = cap(name);
   if (email) {
     ctx.email = email;
-    return {
-      text: `Thanks${ctx.name ? `, ${ctx.name}` : ''}! ✅ I've noted **${email}**. A senior lead will email you within 4 business hours with next steps and a free strategy call slot.`,
-      chips: [CHIPS.estimate, CHIPS.process, CHIPS.trust],
-    };
+    return { text: `Thanks${ctx.name ? `, ${ctx.name}` : ''}! ✅ I've noted **${email}**. A senior lead will get back to you soon with next steps.`, chips: [CHIPS.estimate, CHIPS.process] };
   }
 
   if (text === CHIPS.estimate.toLowerCase()) {
     return { text: "Let's get you a ballpark. Pick your project type and any extras — about **3 taps**. 👇", card: { type: 'estimator' } };
+  }
+  if (text === CHIPS.audit.toLowerCase()) {
+    return { text: 'Our **free 40-point audit** checks your store’s speed, SEO, product pages, checkout and tracking — then we walk you through it on a call. [Request it here →](/free-audit)', chips: [CHIPS.human, CHIPS.estimate] };
   }
 
   const service = detectService(text);
@@ -127,103 +145,81 @@ export function reply(input: string, ctx: BotContext): BotReply {
   if (service) ctx.lastService = service;
 
   if (intent === 'pricing' || (intent === 'cheap' && service)) {
-    const id = service ?? ctx.lastService;
-    if (id) {
-      const p = priceById(id)!;
+    const c = find(service ?? ctx.lastService);
+    if (c) {
       return {
-        text: `A **${p.label}** with us typically starts at **${formatRange(p)}**, delivered in ${p.weeks}. The exact fixed price comes in a written proposal within 48 hours of a short discovery call — no hourly meter.`,
-        card: { type: 'price', id },
+        text: `**${c.name}** starts at **${price(c)}** (${c.timeline}). Your exact price comes in a written proposal before any work starts.${link(c.id)}`,
+        card: { type: 'price', id: c.id },
         chips: [CHIPS.estimate, CHIPS.payment, CHIPS.human],
       };
     }
-    return {
-      text: "Let's get you a ballpark. Pick your project type and any extras — it takes about **3 taps**. 👇",
-      card: { type: 'estimator' },
-    };
+    return { text: "Let's get you a ballpark. Pick your project type and any extras — about **3 taps**. 👇", card: { type: 'estimator' } };
   }
 
   switch (intent) {
     case 'partnership':
       return {
-        text: "Yes — we don't just build websites, **we help run your business**. Your idea, our effort. Your investment, our work.\nPartnership options:\n- **Build & Run:** we build it and keep it running — tech, hosting, marketing, support — for one monthly fee\n- **Revenue share:** lower upfront cost for a share of what the product earns (selected projects)\n- **Tech co-founder:** for the right founders, our team joins for equity\nEvery partnership is tailored and agreed in writing after a free discovery call. Want to discuss your idea?",
-        chips: [CHIPS.human, CHIPS.estimate, CHIPS.trust],
+        text: "Yes — we don't just build websites, **we help run your business**. Your idea, our effort. Your investment, our work.\n- **Build & Run:** store, marketing and operations for one monthly fee\n- **Revenue share:** lower upfront cost for selected projects\n- **Tech co-founder:** for the right founders, we join for equity\nEvery partnership is agreed in writing after a free call.",
+        chips: [CHIPS.human, CHIPS.estimate],
       };
     case 'cheap':
       return {
-        text: "Working with a tighter budget is very common. We usually suggest:\n- Start with a focused **MVP or landing page** and grow in phases\n- Use a proven CMS or Shopify instead of fully custom\n- Pay per milestone, so you only pay for what you've seen working\nWant a quick estimate to see where you'd start?",
+        text: 'Working with a tighter budget is common. We usually suggest:\n- Start with a **landing page** or **Shopify starter store** and grow in phases\n- Use a proven theme instead of fully custom\n- Add marketing once the store converts\nWant a quick estimate?',
         chips: [CHIPS.estimate, CHIPS.human],
       };
     case 'timeline': {
-      const p = priceById(service ?? ctx.lastService ?? '');
+      const c = find(service ?? ctx.lastService);
       return {
-        text: p
-          ? `A **${p.label}** usually takes **${p.weeks}**. You'll see a live demo every week, so nothing is a surprise. Need it faster? We offer rush delivery.`
-          : "Typical timelines:\n- Landing page: **1–2 weeks**\n- Business website: **3–6 weeks**\n- E-commerce: **4–10 weeks**\n- Web or mobile app: **8–16 weeks**\nYou get a live demo every week along the way.",
+        text: c
+          ? `**${c.name}** usually takes **${c.timeline}**, once content and access are ready.${link(c.id)}`
+          : 'Typical timelines:\n- Landing page: **2–4 working days**\n- Business website: **5–7 working days**\n- Shopify store: **7–15 working days**\n- Mobile app: **4–6 weeks**',
         chips: [CHIPS.estimate, CHIPS.process, CHIPS.human],
       };
     }
     case 'process':
-      return { text: "Here's how every project runs — from first call to launch, with no surprises:", card: { type: 'process' }, chips: [CHIPS.timeline, CHIPS.payment, CHIPS.estimate] };
+      return { text: "Here's how every project runs — from first call to launch:", card: { type: 'process' }, chips: [CHIPS.timeline, CHIPS.payment, CHIPS.estimate] };
     case 'trust':
-      return { text: "Fair question. These aren't slogans — they're **clauses in our contract**:", card: { type: 'guarantees' }, chips: [CHIPS.payment, CHIPS.estimate, CHIPS.human] };
+      return { text: 'Fair question. These come straight from our published [Terms of Service](/terms-of-service):', card: { type: 'guarantees' }, chips: [CHIPS.payment, CHIPS.estimate, CHIPS.human] };
+    case 'refund':
+      return {
+        text: 'Our refund policy is simple:\n- Cancel before work starts: advance refunded minus 10% admin cost\n- After work starts: unused advance above work done is refunded\n- Monthly services: paid months are non-refundable; 30 days notice after the minimum term\n[Read the full policy →](/refund-and-cancellation-policy)',
+        chips: [CHIPS.payment, CHIPS.human],
+      };
     case 'payment':
       return {
-        text: "Payments are simple and safe:\n- **Fixed price** agreed before work starts\n- Paid **per milestone** — only after you've seen it working in a demo\n- Code & IP transfer to you as each milestone is paid\nNo hourly billing, no surprise invoices.",
+        text: 'Payments are simple:\n- Projects: **50% advance**, the rest by milestones and in full before go-live\n- Monthly services: billed in advance, **3-month minimum**, then 30 days notice\n- Bank transfer, approved wallets, Payoneer or Wise — in USD, GBP, AED or PKR',
         chips: [CHIPS.estimate, CHIPS.trust, CHIPS.human],
       };
     case 'services':
-      return { text: 'We are a senior-only studio covering six disciplines. Tap any one to see starting prices:', card: { type: 'services' } };
+      return { text: 'We cover four areas — **Build, Grow, Operate, Automate**. Tap one to see starting prices:', card: { type: 'services' } };
     case 'contact':
-      return {
-        text: `Of course — a real senior lead (not a sales bot) will reply within **4 business hours**. Leave your details below, or email **${CONTACT_EMAIL}**.`,
-        card: { type: 'lead' },
-      };
-    case 'tech':
-      return {
-        text: "We pick proven, future-proof tech for each project:\n- **Web:** React, Next.js, Node.js, TypeScript, headless CMS, Shopify\n- **Mobile:** React Native, Flutter, Swift/Kotlin\n- **AI:** OpenAI, Anthropic, RAG pipelines, automation\n- **Cloud:** AWS, GCP, Azure, Kubernetes\nEverything lives in **your** repositories and cloud accounts.",
-        chips: [CHIPS.services, CHIPS.estimate],
-      };
-    case 'support':
-      return {
-        text: `Every launch includes a **30-day free bug-fix warranty**. After that you can choose a care plan (from **${formatRange(priceById('care')!)}**) with monitoring, backups, security updates and guaranteed response times — or take everything in-house. No lock-in.`,
-        chips: [CHIPS.trust, CHIPS.human],
-      };
+      return { text: `Of course — a real person will reply. Leave your details below, message us on [WhatsApp ${WHATSAPP_DISPLAY}](${WHATSAPP_LINK}) or email **${CONTACT_EMAIL}**.`, card: { type: 'lead' } };
+    case 'support': {
+      const care = find('care');
+      return { text: `Every development project includes a **30-day free bug-fix warranty**.${care ? ` After that, a care plan starts at **${price(care)}** for updates, backups, uptime and small fixes.` : ''}`, chips: [CHIPS.trust, CHIPS.human] };
+    }
     case 'about':
-      return {
-        text: `**ilyana Digital Pvt Ltd** is a senior-only product & AI studio. We build web platforms, mobile apps, AI systems and brands for clients worldwide, working remotely with at least 4 hours of overlap with your day. For office details or team specifics, a senior lead can share them directly — email **${CONTACT_EMAIL}**.`,
-        chips: [CHIPS.services, CHIPS.trust, CHIPS.human],
-      };
+      return { text: `**ilyana Digital (Private) Limited** is a 360° e-commerce and technology company based in **Karachi, Pakistan**, working with clients worldwide. [About us →](/about)`, chips: [CHIPS.services, CHIPS.human] };
     case 'portfolio':
-      return {
-        text: "We share relevant case studies and live demos on the discovery call, matched to your industry — many client projects are under NDA, so we don't publish them openly. Want to book that call?",
-        chips: [CHIPS.human, CHIPS.estimate],
-      };
-    case 'sectors':
-      return {
-        text: 'We build for **fintech, healthcare, retail & e-commerce, logistics, real estate and education** — and we sign an NDA on day one, so your idea is protected. What industry are you in?',
-        chips: [CHIPS.estimate, CHIPS.human],
-      };
+      return { text: "Many client projects are under NDA, so we share relevant case studies on a call, matched to your industry. [See the kind of work we do →](/work)", chips: [CHIPS.human, CHIPS.estimate] };
     case 'greet':
-      return { text: `Hey${ctx.name ? ` ${ctx.name}` : ''}! 👋 What are you planning to build?`, chips: START_CHIPS };
+      return { text: `Hey${ctx.name ? ` ${ctx.name}` : ''}! 👋 What are you working on — a new store, more sales, or saving time with AI?`, chips: START_CHIPS };
     case 'thanks':
       return { text: "You're welcome! 😊 Anything else I can help with?", chips: [CHIPS.estimate, CHIPS.human] };
     case 'bye':
-      return { text: "It was great chatting! Tap **End chat** at the top and we'll email you this conversation. 👋", chips: [CHIPS.human] };
+      return { text: "It was great chatting! Tap **End chat** at the top and our team will have this conversation. 👋", chips: [CHIPS.human] };
   }
 
-  if (service) {
-    const p = priceById(service)!;
+  const c = find(service);
+  if (c) {
     return {
-      text: `Great choice — **${p.label}** is one of our core services. ${serviceBlurb(service)}\nTypically **${formatRange(p)}**, ${p.weeks}.`,
-      card: { type: 'price', id: service },
+      text: `**${c.name}** — ${c.includes}. Starts at **${price(c)}**, ${c.timeline}.${link(c.id)}`,
+      card: { type: 'price', id: c.id },
       chips: [CHIPS.estimate, CHIPS.timeline, CHIPS.human],
     };
   }
 
-  if (name) return { text: `Nice to meet you, ${ctx.name}! 👋 What are you looking to build?`, chips: START_CHIPS };
+  if (name) return { text: `Nice to meet you, ${ctx.name}! 👋 What are you looking for?`, chips: START_CHIPS };
 
-  return {
-    text: "I'm not 100% sure I got that. I can help with **services, pricing, timelines and how we work** — or connect you with a senior lead who can answer anything.",
-    chips: START_CHIPS,
-  };
+  return { text: "I'm not 100% sure I got that. I can help with **services, prices, timelines and how we work** — or connect you with a person who can answer anything.", chips: START_CHIPS };
 }

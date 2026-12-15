@@ -1,20 +1,32 @@
+import type { Metadata } from 'next';
 import { Chars, Words } from '@/components/Split';
 import { Icon } from '@/components/Icon';
 import { LogoMark } from '@/components/Logo';
-import { Nav } from '@/components/Nav';
 import { HeroField } from '@/components/HeroField';
 import { ContactForm } from '@/components/ContactForm';
 import { Experience } from '@/components/Experience';
 import { ChatWidget } from '@/components/chat/ChatWidget';
 import { StructuredData } from '@/components/StructuredData';
-import { landings } from '@/lib/landings';
-import {
-  CONTACT_EMAIL, faqs, future, manifesto, marqueeItems, partnership, pillars, sectors, services, stack, stats, steps,
-} from '@/lib/content';
+import { SiteFooter, SiteHeader } from '@/components/site/Chrome';
+import { ContactAside } from '@/components/landing/LandingPage';
+import { getHome, getServices, getSettings } from '@/lib/data';
+import { serviceMenu } from '@/lib/landings';
+import { pageMetadata } from '@/lib/seo';
+import { site } from '@/lib/site';
 
 const pad = (n: number) => String(n).padStart(2, '0');
 
-export default function Home() {
+export const revalidate = 3600;
+
+export function generateMetadata(): Promise<Metadata> {
+  return pageMetadata('/', { title: site.title, description: site.description });
+}
+
+export default async function Home() {
+  const [home, services, settings] = await Promise.all([getHome(), getServices(), getSettings()]);
+  const menu = serviceMenu(services);
+  const { hero, partnership } = home;
+
   return (
     <>
       <div className="loader" aria-hidden="true">
@@ -30,40 +42,38 @@ export default function Home() {
       <div className="grain" aria-hidden="true" />
       <div className="spine" aria-hidden="true"><div className="spine__fill" /><div className="spine__head" /></div>
 
-      <Nav />
+      <SiteHeader path="/" />
 
       <main id="top">
         {/* HERO */}
         <section className="hero">
           <HeroField />
           <div className="hero__inner">
-            <p className="eyebrow mono reveal-up"><span className="tick" /><span><span className="nocase">ilyana</span> Digital Pvt Ltd — Product &amp; AI Studio</span></p>
-            <h1 className="hero__title" aria-label="We engineer digital products for the next decade.">
-              <span className="line"><Chars text="We engineer" /></span>
-              <span className="line"><Chars text="digital products" /></span>
-              <span className="line"><Chars text="for the" /> <em className="serif"><Chars text="next decade." /></em></span>
+            <p className="eyebrow mono reveal-up"><span className="tick" /><span><span className="nocase">ilyana</span> Digital — {hero.eyebrow}</span></p>
+            <h1 className="hero__title" aria-label={`${hero.lines.join(' ')} ${hero.accent}`}>
+              <span className="line"><Chars text={hero.lines[0]} /></span>
+              <span className="line"><Chars text={hero.lines[1]} /></span>
+              <span className="line"><Chars text={hero.lines[2]} /> <em className="serif"><Chars text={hero.accent} /></em></span>
             </h1>
             <div className="hero__foot">
-              <p className="hero__lede reveal-up">
-                Senior engineers, designers and AI specialists building platforms that stay fast, secure and relevant — long after launch day.
-              </p>
+              <p className="hero__lede reveal-up">{hero.lede}</p>
               <div className="hero__ctas reveal-up">
-                <a href="#contact" className="btn" data-magnetic data-cursor="Let's talk">Book a strategy call <span className="arrow">→</span></a>
-                <a href="#guarantees" className="btn btn--ghost" data-magnetic>Why clients trust us</a>
+                <a href="/free-audit" className="btn" data-magnetic data-cursor="Free">Get a free audit <span className="arrow">→</span></a>
+                <a href="#services" className="btn btn--ghost" data-magnetic>Explore services</a>
               </div>
             </div>
           </div>
           <div className="hero__meta mono">
             <span>[ 01 ] Scroll to explore</span>
             <span className="scrollcue"><i /></span>
-            <span>Product studio · Global delivery</span>
+            <span>Karachi · Worldwide</span>
           </div>
         </section>
 
         {/* MARQUEE */}
         <div className="marquee" aria-hidden="true">
           <div className="marquee__track">
-            {[...marqueeItems, ...marqueeItems].map((m, i) => (
+            {[...home.marquee, ...home.marquee].map((m, i) => (
               <span key={i} className="marquee__item"><span>{m}</span><b>✦</b></span>
             ))}
           </div>
@@ -72,26 +82,29 @@ export default function Home() {
         {/* MANIFESTO */}
         <section className="manifesto section">
           <p className="label mono">[ 02 ] Manifesto</p>
-          <p className="manifesto__text"><Words text={manifesto} /></p>
+          <p className="manifesto__text"><Words text={home.manifesto} /></p>
         </section>
 
-        {/* SERVICES */}
+        {/* SERVICES: Build · Grow · Operate · Automate */}
         <section className="services" id="services">
           <div className="services__pin">
             <div className="services__head">
-              <p className="label mono">[ 03 ] Capabilities</p>
-              <h2 className="h2">Six disciplines.<br /><em className="serif">One accountable team.</em></h2>
+              <p className="label mono">[ 03 ] What we do</p>
+              <h2 className="h2">Four pillars.<br /><em className="serif">One accountable team.</em></h2>
               <div className="services__progress"><i /></div>
             </div>
             <div className="services__track">
-              {services.map((s, i) => (
-                <article key={s.title} className={`card${s.accent ? ' card--accent' : ''}`} data-cursor="Explore">
-                  <div className="card__top"><span className="mono">{pad(i + 1)}</span><Icon name={s.icon} /></div>
-                  <h3>{s.title}</h3>
-                  <p>{s.body}</p>
-                  <ul className="mono">{s.tags.map(t => <li key={t}>{t}</li>)}</ul>
-                </article>
-              ))}
+              {home.pillarCards.map((c, i) => {
+                const items = menu.find(g => g.id === c.group)?.items ?? [];
+                return (
+                  <article key={c.group} className={`card card--pillar${c.accent ? ' card--accent' : ''}`} data-cursor="Explore">
+                    <div className="card__top"><span className="mono">{pad(i + 1)}</span><Icon name={c.icon} /></div>
+                    <h3>{c.title}</h3>
+                    <p>{c.body}</p>
+                    <ul className="card__links">{items.map(s => <li key={s.slug}><a href={`/${s.slug}`}>{s.nav}<span aria-hidden="true">→</span></a></li>)}</ul>
+                  </article>
+                );
+              })}
             </div>
           </div>
         </section>
@@ -99,13 +112,13 @@ export default function Home() {
         {/* METHOD */}
         <section className="method section" id="method">
           <div className="method__head">
-            <p className="label mono">[ 04 ] The <span className="nocase">ilyana</span> Method</p>
-            <h2 className="h2">From first call to<br /><em className="serif">live product</em> — no surprises.</h2>
+            <p className="label mono">[ 04 ] How we work</p>
+            <h2 className="h2">From first call to<br /><em className="serif">live business</em> — no surprises.</h2>
           </div>
           <div className="method__body">
             <div className="method__rail"><i /></div>
             <ol className="steps">
-              {steps.map(s => (
+              {home.steps.map(s => (
                 <li key={s.title} className="step">
                   <span className="step__n mono">{s.when}</span>
                   <h3>{s.title}</h3>
@@ -120,11 +133,11 @@ export default function Home() {
         <section className="guarantees section" id="guarantees">
           <div className="g__head">
             <p className="label mono">[ 05 ] Why clients trust us</p>
-            <h2 className="h2">Promises written<br />into <em className="serif">every contract.</em></h2>
-            <p className="g__sub">Not marketing slogans. These are clauses in our standard agreement — read them before you sign.</p>
+            <h2 className="h2">Promises written<br />into <em className="serif">our terms.</em></h2>
+            <p className="g__sub">Not marketing slogans. These come from our published <a href="/terms-of-service">Terms of Service</a> — read them before you sign.</p>
           </div>
           <div className="stats">
-            {stats.map(s => (
+            {home.stats.map(s => (
               <div key={s.label} className="stat">
                 <b><span data-count={s.value}>0</span>{s.unit}</b>
                 <span>{s.label}</span>
@@ -132,7 +145,7 @@ export default function Home() {
             ))}
           </div>
           <div className="pillars">
-            {pillars.map((p, i) => (
+            {home.pillars.map((p, i) => (
               <article key={p.title} className="pillar">
                 <span className="pillar__i mono">{String.fromCharCode(65 + i)}</span>
                 <h3>{p.title}</h3>
@@ -149,7 +162,6 @@ export default function Home() {
             <h2 className="h2">{partnership.title}<br /><em className="serif">{partnership.accent}</em></h2>
             <p className="pt-lede">{partnership.lede}</p>
           </div>
-
           <div className="pt-eq" aria-label="Your idea plus our effort, your investment plus our work, equals a business we grow together">
             {partnership.equation.map(row => (
               <div key={row.you} className="pt-row">
@@ -163,7 +175,6 @@ export default function Home() {
               <b>{partnership.result}</b>
             </div>
           </div>
-
           <div className="pt-models">
             {partnership.models.map((m, i) => (
               <article key={m.tag} className="pt-model">
@@ -173,7 +184,6 @@ export default function Home() {
               </article>
             ))}
           </div>
-
           <div className="pt-foot">
             <div className="pt-runs">
               <span className="mono">What we run for you</span>
@@ -194,7 +204,7 @@ export default function Home() {
             <span className="statement__line">not 2020.</span>
           </div>
           <div className="future">
-            {future.map(f => (
+            {home.future.map(f => (
               <div key={f.tag} className="future__item"><span className="mono">{f.tag}</span><p>{f.body}</p></div>
             ))}
           </div>
@@ -202,18 +212,18 @@ export default function Home() {
 
         {/* SECTORS */}
         <section className="sectors section" id="sectors">
-          <p className="label mono">[ 07 ] Sectors we build for</p>
+          <p className="label mono">[ 07 ] Who we work with</p>
           <ul className="sector-list">
-            {sectors.map((s, i) => (
+            {home.sectors.map((s, i) => (
               <li key={s.title} data-cursor="View"><span className="mono">{pad(i + 1)}</span><h3>{s.title}</h3><p>{s.body}</p></li>
             ))}
           </ul>
         </section>
 
         {/* STACK */}
-        <div className="stack" aria-label="Technology we work with">
+        <div className="stack" aria-label="Platforms and tools we work with">
           <div className="stack__row">
-            {[...stack, ...stack].map((s, i) => <span key={i}>{s}</span>)}
+            {[...home.stack, ...home.stack].map((s, i) => <span key={i}>{s}</span>)}
           </div>
         </div>
 
@@ -224,7 +234,7 @@ export default function Home() {
             <h2 className="h2">Questions,<br /><em className="serif">answered honestly.</em></h2>
           </div>
           <div className="faq__list">
-            {faqs.map(f => (
+            {home.faqs.map(f => (
               <details key={f.q}>
                 <summary>{f.q}<i /></summary>
                 <p>{f.a}</p>
@@ -241,27 +251,13 @@ export default function Home() {
           </h2>
           <div className="contact__grid">
             <ContactForm />
-            <aside className="contact__aside">
-              <div><span className="mono">Email</span><a href={`mailto:${CONTACT_EMAIL}`} className="biglink">{CONTACT_EMAIL}</a></div>
-              <div><span className="mono">Response</span><p>Within 4 business hours. A senior lead — not a sales bot — replies.</p></div>
-              <div><span className="mono">Next step</span><p>30-minute strategy call → written fixed proposal in 48 hours.</p></div>
-            </aside>
+            <ContactAside settings={settings} />
           </div>
         </section>
       </main>
 
-      <footer className="footer">
-        <div className="footer__big" aria-hidden="true">ilyana</div>
-        <div className="footer__row">
-          <span className="mono">© {new Date().getFullYear()} <span className="nocase">ilyana</span> Digital Pvt Ltd · <a className="nocase" href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a></span>
-          <nav className="footer__links">
-            {landings.map(l => <a key={l.slug} href={`/${l.slug}`}>{l.nav}</a>)}<a href="#contact">Contact</a>
-          </nav>
-          <a href="#top" className="mono totop" data-magnetic>Back to top ↑</a>
-        </div>
-      </footer>
-
-      <StructuredData />
+      <SiteFooter />
+      <StructuredData faqs={home.faqs} settings={settings} />
       <ChatWidget />
       <Experience />
     </>

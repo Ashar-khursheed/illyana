@@ -7,6 +7,7 @@ const paths: Record<IconName, React.ReactNode> = {
   brand: <><path d="M8 40L24 8l16 32z" /><circle cx="24" cy="30" r="4" /></>,
   cloud: <><path d="M12 34a8 8 0 010-16 12 12 0 0123-3 9 9 0 011 19z" /><path d="M20 40h8" /></>,
   growth: <><path d="M6 40l12-14 8 8 16-22" /><path d="M32 12h10v10" /></>,
+  store: <><path d="M8 18h32l-3 24H11z" /><path d="M17 18v-4a7 7 0 0114 0v4" /></>,
 };
 
 export function Icon({ name }: { name: IconName }) {

@@ -1,28 +1,32 @@
-import { faqs, services, steps } from '@/lib/content';
-import { pricing } from '@/lib/knowledge';
-import { site } from '@/lib/site';
+import { steps } from '@/lib/content';
+import type { SiteSettings } from '@/lib/home';
+import { ADDRESS, site } from '@/lib/site';
 
 /**
- * Schema.org JSON-LD for search and answer engines: who we are, what we sell (with price ranges),
- * FAQs and our delivery process. Only facts that are also on the page — no invented ratings or addresses.
+ * Schema.org JSON-LD for search and answer engines: who we are, where we are, FAQs and how we work.
+ * Only facts that are also on the page and in our policies — no invented ratings.
  */
-export function StructuredData() {
+export function StructuredData({ faqs, settings }: { faqs: { q: string; a: string }[]; settings: SiteSettings }) {
   const org = `${site.url}/#organization`;
+  const sameAs = Object.values(settings.social).filter(Boolean);
   const graph = [
     {
-      '@type': 'Organization',
+      '@type': ['Organization', 'ProfessionalService'],
       '@id': org,
       name: site.name,
       legalName: site.legalName,
       url: site.url,
       logo: { '@type': 'ImageObject', url: `${site.url}/icon-512.png`, width: 512, height: 512 },
       image: `${site.url}/opengraph-image`,
-      email: site.email,
+      email: settings.email,
+      telephone: settings.whatsappDisplay.replace(/\s/g, ''),
       description: site.description,
       slogan: site.tagline,
-      knowsAbout: services.map(s => s.title).concat(['Next.js', 'React', 'React Native', 'Flutter', 'AI chatbots', 'E-commerce', 'SEO']),
-      contactPoint: [{ '@type': 'ContactPoint', contactType: 'sales', email: site.email, availableLanguage: ['English'], areaServed: 'Worldwide' }],
-      areaServed: 'Worldwide',
+      address: { '@type': 'PostalAddress', streetAddress: ADDRESS.street, addressLocality: ADDRESS.city, addressCountry: ADDRESS.countryCode },
+      areaServed: ['Worldwide', 'PK'],
+      knowsAbout: ['Shopify', 'E-commerce', 'Website development', 'Mobile apps', 'SEO', 'Google Ads', 'Meta Ads', 'Social media marketing', 'Daraz', 'Amazon', 'AI chatbots', 'Business automation'],
+      contactPoint: [{ '@type': 'ContactPoint', contactType: 'sales', email: settings.email, telephone: settings.whatsappDisplay.replace(/\s/g, ''), availableLanguage: ['English', 'Urdu'], areaServed: ['Worldwide', 'PK'] }],
+      ...(sameAs.length ? { sameAs } : {}),
     },
     {
       '@type': 'WebSite',
@@ -43,22 +47,6 @@ export function StructuredData() {
       about: { '@id': org },
       inLanguage: 'en',
       speakable: { '@type': 'SpeakableSpecification', cssSelector: ['.hero__title', '.manifesto__text', '.pt-head'] },
-    },
-    {
-      '@type': 'OfferCatalog',
-      '@id': `${site.url}/#services`,
-      name: `${site.name} services`,
-      itemListElement: pricing.map(p => ({
-        '@type': 'Offer',
-        itemOffered: { '@type': 'Service', name: p.label, description: p.note, provider: { '@id': org }, areaServed: 'Worldwide' },
-        priceSpecification: {
-          '@type': p.unit ? 'UnitPriceSpecification' : 'PriceSpecification',
-          priceCurrency: 'USD',
-          minPrice: p.from,
-          maxPrice: p.to,
-          ...(p.unit ? { unitText: 'MONTH' } : {}),
-        },
-      })),
     },
     {
       '@type': 'FAQPage',

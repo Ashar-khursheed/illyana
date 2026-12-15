@@ -1,14 +1,14 @@
 import { ImageResponse } from 'next/og';
-import { formatUSD } from '@/lib/knowledge';
-import { landingBySlug, landings } from '@/lib/landings';
+import { getCatalog, getService, getServices } from '@/lib/data';
+import { priceText } from '@/lib/catalog';
 import { site } from '@/lib/site';
 
 export const alt = `${site.name} landing page`;
 export const size = { width: 1200, height: 630 };
 export const contentType = 'image/png';
 
-export function generateStaticParams() {
-  return landings.map(l => ({ slug: l.slug }));
+export async function generateStaticParams() {
+  return (await getServices()).map(l => ({ slug: l.slug }));
 }
 
 const INK = '#0E0E10';
@@ -16,8 +16,9 @@ const ACCENT = '#0E7C5A';
 
 /** Per-page social card: the page's own headline and starting price. */
 export default async function Image({ params }: { params: Promise<{ slug: string }> }) {
-  const l = landingBySlug((await params).slug)!;
-  const from = Math.min(...l.packages.map(p => p.price));
+  const l = (await getService((await params).slug))!;
+  const first = (await getCatalog()).find(c => c.id === l.packages[0]?.id);
+  const from = first ? `From ${priceText(first, 'global')}` : 'Fixed-price proposals';
   const k = 0.8;
   return new ImageResponse(
     (
@@ -40,7 +41,7 @@ export default async function Image({ params }: { params: Promise<{ slug: string
         </div>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', borderTop: '2px solid #DEDCD4', paddingTop: 26, fontSize: 26, color: '#6B6B68' }}>
           <span>{l.proof.slice(1).join(' · ')}</span>
-          <span style={{ display: 'flex', padding: '12px 26px', borderRadius: 99, background: ACCENT, color: '#fff', fontWeight: 700 }}>From {formatUSD(from)}{l.packages[0].unit ?? ''}</span>
+          <span style={{ display: 'flex', padding: '12px 26px', borderRadius: 99, background: ACCENT, color: '#fff', fontWeight: 700 }}>{from}</span>
         </div>
       </div>
     ),

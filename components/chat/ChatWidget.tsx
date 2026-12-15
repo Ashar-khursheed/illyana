@@ -1,21 +1,19 @@
 'use client';
 
 import { FormEvent, Fragment, KeyboardEvent, ReactNode, useCallback, useEffect, useRef, useState } from 'react';
-import { BOT_NAME, estimate, estimatorAddons, estimatorTypes, formatRange, formatUSD, priceById, pricing } from '@/lib/knowledge';
-import { BotContext, BotReply, Card, CHIPS, reply, WELCOME } from '@/lib/bot';
-import { services, stats, steps } from '@/lib/content';
+import { BOT_NAME, ESTIMATOR_IDS, estimate, estimatorAddons } from '@/lib/knowledge';
+import { BotContext, BotReply, Card, CHIPS, reply, SERVICE_PAGE, WELCOME } from '@/lib/bot';
+import { groups, money, priceText } from '@/lib/catalog';
+import { pillars, stats, steps } from '@/lib/content';
+import { useRegion } from '../Region';
 import { Mascot } from './Mascot';
 
 type Msg = { id: string; from: 'bot' | 'user'; text: string; card?: Card; chips?: string[]; at: number; fresh?: boolean };
 type Saved = { messages: Msg[]; ctx: BotContext; sentCount: number; sessionId: string; ended: boolean; doneCards: string[] };
 
 const STORE_KEY = 'ila-chat-v1';
-const BUBBLE_LINES = ["Hi! I'm Ila 👋", 'Need a website or app?', 'Get a price in 3 taps ✨', 'Ask me anything!'];
-const PLACEHOLDERS = ['Ask about pricing…', 'e.g. I need an online store', 'How long does an app take?', 'Type or tap the mic…'];
-const SERVICE_TO_PRICE: Record<string, string> = {
-  'Web Platforms': 'business', 'Mobile Apps': 'mobile', 'AI & Automation': 'ai',
-  'Brand & Product Design': 'brand', 'Cloud & DevOps': 'cloud', 'Growth Engineering': 'growth',
-};
+const BUBBLE_LINES = ["Hi! I'm Ila 👋", 'Need a store or website?', 'Get a price in 3 taps ✨', 'Free store audit? Ask me!'];
+const PLACEHOLDERS = ['Ask about pricing…', 'e.g. I need a Shopify store', 'Can you manage my Daraz shop?', 'Type or tap the mic…'];
 
 let seq = 0;
 const uid = () => `${Date.now().toString(36)}-${(seq++).toString(36)}`;
@@ -23,8 +21,16 @@ const newSession = () => Math.random().toString(36).slice(2, 10);
 
 /* ---------------- tiny Markdown: **bold**, "- " bullets, line breaks ---------------- */
 function inline(text: string): ReactNode[] {
-  const parts = text.split(/(\*\*[^*]+\*\*)/g);
-  return parts.map((p, i) => (p.startsWith('**') && p.endsWith('**') ? <strong key={i}>{p.slice(2, -2)}</strong> : <Fragment key={i}>{p.replace(/\*\*/g, '')}</Fragment>));
+  const parts = text.split(/(\*\*[^*]+\*\*|\[[^\]]+\]\([^)\s]+\))/g);
+  return parts.map((p, i) => {
+    if (p.startsWith('**') && p.endsWith('**')) return <strong key={i}>{p.slice(2, -2)}</strong>;
+    const m = p.match(/^\[([^\]]+)\]\(([^)\s]+)\)$/);
+    if (m) {
+      const external = /^https?:/.test(m[2]);
+      return <a key={i} href={m[2]} {...(external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}>{m[1]}</a>;
+    }
+    return <Fragment key={i}>{p.replace(/\*\*/g, '')}</Fragment>;
+  });
 }
 function Rich({ text }: { text: string }) {
   const lines = text.split('\n');
@@ -53,29 +59,36 @@ function Reveal({ text, onDone }: { text: string; onDone: () => void }) {
 
 /* ---------------- Cards ---------------- */
 function PriceCard({ id }: { id: string }) {
-  const p = priceById(id);
-  if (!p) return null;
-  const max = Math.max(...pricing.filter(x => !!x.unit === !!p.unit).map(x => x.to));
+  const { region, catalog } = useRegion();
+  const c = catalog.find(x => x.id === id);
+  if (!c) return null;
   return (
     <div className="ila-card ila-price">
-      <div className="ila-price__top"><span>{p.label}</span><em>{p.weeks}</em></div>
-      <b>{formatRange(p)}</b>
-      <div className="ila-bar"><i style={{ left: `${(p.from / max) * 100}%`, width: `${((p.to - p.from) / max) * 100}%` }} /></div>
-      <p>{p.note}</p>
-      <small>Starting range · exact fixed quote in 48h</small>
+      <div className="ila-price__top"><span>{c.name}</span><em>{c.timeline}</em></div>
+      <b>{priceText(c, region)}</b>
+      <p>{c.includes}</p>
+      {SERVICE_PAGE[c.id] && <a className="ila-price__link" href={`/${SERVICE_PAGE[c.id]}`}>See the full strategy →</a>}
+      <small>Starting price · exact quote in writing</small>
     </div>
   );
 }
 
+const GROUP_QUESTION: Record<string, string> = {
+  build: 'How much is a Shopify store?', grow: 'How much is digital marketing?',
+  operate: 'How much is store management?', automate: 'How much is an AI chatbot?',
+};
+
 function ServicesCard({ onPick }: { onPick: (label: string) => void }) {
+  const { region, catalog } = useRegion();
   return (
     <div className="ila-card ila-grid">
-      {services.map((s, i) => {
-        const p = priceById(SERVICE_TO_PRICE[s.title]);
+      {groups.map((g, i) => {
+        const cheapest = catalog.filter(c => c.group === g.id && money(c, region).min > 10).sort((a, b) => money(a, region).min - money(b, region).min)[0];
         return (
-          <button key={s.title} className="ila-tile" onClick={() => onPick(s.title)} style={{ animationDelay: `${i * 50}ms` }}>
-            <span>{s.title}</span>
-            {p && <em>from {formatUSD(p.from)}{p.unit ?? ''}</em>}
+          <button key={g.id} className="ila-tile" onClick={() => onPick(GROUP_QUESTION[g.id])} style={{ animationDelay: `${i * 50}ms` }}>
+            <span>{g.name}</span>
+            <small>{g.tagline}</small>
+            {cheapest && <em>from {money(cheapest, region).label}</em>}
           </button>
         );
       })}
@@ -90,7 +103,7 @@ function GuaranteesCard() {
         {stats.map(s => <div key={s.label}><b>{s.value}{s.unit}</b><span>{s.label}</span></div>)}
       </div>
       <ul className="ila-checks">
-        {['Fixed scope, fixed price', 'Senior-only team, named in contract', 'Pay per milestone', 'NDA on day one', 'No lock-in — leave with everything'].map(t => <li key={t}>{t}</li>)}
+        {pillars.slice(0, 5).map(p => <li key={p.title}>{p.title}</li>)}
       </ul>
     </div>
   );
@@ -110,22 +123,25 @@ function ProcessCard() {
 }
 
 function EstimatorCard({ onResult, done }: { onResult: (summary: string, reply: BotReply) => void; done: boolean }) {
+  const { region, catalog } = useRegion();
   const [type, setType] = useState<string>();
   const [addons, setAddons] = useState<string[]>([]);
   const toggle = (id: string) => setAddons(a => (a.includes(id) ? a.filter(x => x !== id) : [...a, id]));
+  const types = ESTIMATOR_IDS.map(id => catalog.find(c => c.id === id)).filter(Boolean) as typeof catalog;
 
   if (done) return null;
-  if (!type) {
+  const item = types.find(t => t.id === type);
+  if (!item) {
     return (
       <div className="ila-card">
         <p className="ila-card__q"><span>1/2</span> What are you building?</p>
         <div className="ila-opts">
-          {estimatorTypes.map(t => <button key={t.id} className="ila-opt" onClick={() => setType(t.id)}>{t.label}</button>)}
+          {types.map(t => <button key={t.id} className="ila-opt" onClick={() => setType(t.id)}>{t.name}</button>)}
         </div>
       </div>
     );
   }
-  const est = estimate(type, addons);
+  const est = estimate(item, addons, region);
   return (
     <div className="ila-card">
       <p className="ila-card__q"><span>2/2</span> Any extras? <button className="ila-link" onClick={() => setType(undefined)}>change type</button></p>
@@ -137,16 +153,16 @@ function EstimatorCard({ onResult, done }: { onResult: (summary: string, reply: 
         ))}
       </div>
       <div className="ila-live">
-        <span>{est.base.label}{addons.length ? ` + ${addons.length} extra${addons.length > 1 ? 's' : ''}` : ''}</span>
-        <b key={`${est.from}-${est.to}`}>{formatUSD(est.from)} – {formatUSD(est.to)}</b>
+        <span>{item.name}{addons.length ? ` + ${addons.length} extra${addons.length > 1 ? 's' : ''}` : ''}</span>
+        <b key={`${est.from}-${est.to}`}>{est.from} – {est.to}</b>
       </div>
       <button
         className="ila-cta"
         onClick={() => {
           const extras = addons.map(id => estimatorAddons.find(a => a.id === id)!.label);
-          const summary = `Estimate: ${est.base.label}${extras.length ? ` + ${extras.join(', ')}` : ''}`;
+          const summary = `Estimate: ${item.name}${extras.length ? ` + ${extras.join(', ')}` : ''}`;
           onResult(summary, {
-            text: `Your ballpark for a **${est.base.label}**${extras.length ? ` with ${extras.join(', ')}` : ''}: **${formatUSD(est.from)} – ${formatUSD(est.to)}**, around ${est.base.weeks}.\nWant an exact fixed quote? Leave your email and a senior lead sends a written proposal within 48 hours.`,
+            text: `Your ballpark for **${item.name}**${extras.length ? ` with ${extras.join(', ')}` : ''}: **${est.from} – ${est.to}**, around ${item.timeline}.\nWant an exact quote? Leave your email and we will send a written proposal.`,
             card: { type: 'lead' },
           });
         }}
@@ -172,13 +188,14 @@ function LeadCard({ ctx, onSubmit, done }: { ctx: BotContext; onSubmit: (name: s
       <input value={name} onChange={e => setName(e.target.value)} placeholder="Your name" autoComplete="name" aria-label="Your name" />
       <input value={email} onChange={e => { setEmail(e.target.value); setBad(false); }} placeholder="Work email" type="email" autoComplete="email" aria-label="Work email" className={bad ? 'is-bad' : ''} />
       <button className="ila-cta" type="submit">Send to a senior lead →</button>
-      <small>Reply within 4 business hours · NDA available</small>
+      <small>A person replies · NDA available on request</small>
     </form>
   );
 }
 
 /* ---------------- Widget ---------------- */
 export function ChatWidget() {
+  const { region, catalog } = useRegion();
   const [open, setOpen] = useState(false);
   const [messages, setMessages] = useState<Msg[]>([]);
   const [typing, setTyping] = useState(false);
@@ -302,7 +319,7 @@ export function ChatWidget() {
     if (ended) { setEnded(false); sentCount.current = 0; sessionId.current = newSession(); }
     push({ from: 'user', text });
     setInput('');
-    const r = reply(text, ctx.current);
+    const r = reply(text, ctx.current, { catalog, region });
     botSay(r, 450 + Math.min(text.length * 12, 700));
     if (ctx.current.email && /@/.test(text)) setTimeout(() => sendTranscript('lead shared email'), 1400);
   };
@@ -374,7 +391,7 @@ export function ChatWidget() {
     const done = doneCards.includes(m.id);
     switch (m.card.type) {
       case 'price': return <PriceCard id={m.card.id} />;
-      case 'services': return <ServicesCard onPick={title => send(`How much is ${title}?`)} />;
+      case 'services': return <ServicesCard onPick={q => send(q)} />;
       case 'guarantees': return <GuaranteesCard />;
       case 'process': return <ProcessCard />;
       case 'estimator': return <EstimatorCard done={done} onResult={onEstimate(m.id)} />;

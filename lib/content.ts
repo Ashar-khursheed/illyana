@@ -1,112 +1,96 @@
-import { formatUSD, priceById } from './knowledge';
+import { bothPrices } from './catalog';
 
-export const CONTACT_EMAIL = 'hello@ilyanadigital.com';
+export const CONTACT_EMAIL = 'info@ilyanadigital.com';
 
-export const navLinks = [
-  { href: '#services', label: 'Services' },
-  { href: '#method', label: 'Method' },
-  { href: '#guarantees', label: 'Guarantees' },
-  { href: '#partnership', label: 'Partnership' },
-  { href: '#sectors', label: 'Sectors' },
-  { href: '#faq', label: 'FAQ' },
-];
-
-export const marqueeItems = ['Web Platforms', 'Mobile Apps', 'AI Agents', 'Brand Systems', 'Cloud & DevOps', 'Growth Engineering'];
+export const marqueeItems = ['Websites', 'Shopify Stores', 'Mobile Apps', 'SEO & Ads', 'Store Management', 'Marketplaces', 'AI Agents', 'Automation'];
 
 export const manifesto =
-  'Most agencies sell hours. We sell outcomes. Every project starts with a fixed scope, a fixed price and a named senior team — then we ship working software to you every single week, until it is exactly right.';
+  'Most agencies build a website and disappear. We build it, grow it, run it and automate it — one accountable team for the whole digital side of your business, with a fixed scope and a written price before any work starts.';
 
-export type IconName = 'web' | 'mobile' | 'ai' | 'brand' | 'cloud' | 'growth';
+export type IconName = 'web' | 'mobile' | 'ai' | 'brand' | 'cloud' | 'growth' | 'store';
 
-export const services: { icon: IconName; title: string; body: string; tags: string[]; accent?: boolean }[] = [
-  { icon: 'web', title: 'Web Platforms', body: 'High-performance websites, SaaS products and portals. Core Web Vitals in the green, accessible by default, built to scale.', tags: ['Next.js / React', 'Headless CMS', 'E-commerce'] },
-  { icon: 'mobile', title: 'Mobile Apps', body: 'Native-quality iOS and Android apps from one codebase — offline-ready, store-compliant and instrumented from day one.', tags: ['React Native', 'Flutter', 'Swift / Kotlin'] },
-  { icon: 'ai', title: 'AI & Automation', body: 'LLM agents, copilots, document intelligence and workflow automation that remove real hours from your operations — measured, not hyped.', tags: ['RAG & Agents', 'Voice / Vision', 'Process automation'], accent: true },
-  { icon: 'brand', title: 'Brand & Product Design', body: 'Identity systems, UX research and design systems that make complex products feel effortless and look unmistakably yours.', tags: ['Identity', 'UX / UI', 'Design systems'] },
-  { icon: 'cloud', title: 'Cloud & DevOps', body: 'Infrastructure as code, CI/CD, observability and security hardening — so your product stays up while your bills stay down.', tags: ['AWS / GCP / Azure', 'Kubernetes', 'SRE'] },
-  { icon: 'growth', title: 'Growth Engineering', body: 'SEO, analytics, conversion experiments and performance marketing wired directly into the product — growth you can attribute.', tags: ['Technical SEO', 'CRO', 'Analytics'] },
+/** The four pillars shown on the home page; their service lists come from lib/services.ts. */
+export const pillarCards: { group: 'build' | 'grow' | 'operate' | 'automate'; icon: IconName; title: string; body: string; accent?: boolean }[] = [
+  { group: 'build', icon: 'web', title: 'Build', body: 'Websites, Shopify stores, mobile apps, brands and UI/UX — fast, SEO-ready and owned by you.' },
+  { group: 'grow', icon: 'growth', title: 'Grow', body: 'SEO, Google Ads, Meta and social media run as one system and reported against leads and sales.' },
+  { group: 'operate', icon: 'store', title: 'Operate', body: 'We run your store day to day: listings, catalog, marketplaces like Daraz and Amazon, and a dedicated team.' },
+  { group: 'automate', icon: 'ai', title: 'Automate', body: 'AI agents and WhatsApp chatbots, product content at scale and automations that remove hours of manual work.', accent: true },
 ];
 
 export const steps = [
-  { when: '01 — Week 0', title: 'Discovery sprint', body: 'Workshops, technical audit and user research. You receive a written blueprint, clickable prototype and a fixed quote within 48 hours of sign-off.' },
-  { when: '02 — Week 1–2', title: 'Design & architecture', body: 'Design system, system architecture and security model reviewed with you before a single production line is written.' },
-  { when: '03 — Weekly', title: 'Build in the open', body: 'Two-week sprints with a live demo every week, a shared roadmap board and staging links you can click any time.' },
-  { when: '04 — Launch', title: 'Ship & harden', body: 'Load testing, security review, accessibility audit and a zero-downtime launch — with your team trained on everything.' },
-  { when: '05 — Forever', title: 'Evolve', body: '30-day warranty, then optional care plans with response-time SLAs, monthly reports and a roadmap that keeps you ahead.' },
+  { when: '01 — Day 0', title: 'Free audit & discovery', body: 'A short call and a look at your store, website or idea. You receive a written proposal with scope, timeline and a fixed price.' },
+  { when: '02 — Kick-off', title: 'Plan & design', body: 'Sitemap, structure, designs and tracking plan reviewed with you before production starts.' },
+  { when: '03 — Weekly', title: 'Build in the open', body: 'Regular demos, a shared project board and staging links you can click any time.' },
+  { when: '04 — Launch', title: 'Launch & hand over', body: 'Speed, SEO and tracking checks, a clean launch, and your team trained on everything.' },
+  { when: '05 — Ongoing', title: 'Grow, operate, improve', body: '30-day bug-fix warranty, then marketing, store management or a care plan — whatever your business needs next.' },
 ];
 
 export const stats = [
-  { value: 100, unit: '%', label: 'Source code & IP ownership transferred to you' },
-  { value: 48, unit: 'h', label: 'From discovery call to fixed written proposal' },
+  { value: 100, unit: '%', label: 'Final designs, code & content owned by you on full payment' },
   { value: 30, unit: 'd', label: 'Free bug-fix warranty after every launch' },
-  { value: 4, unit: 'h', label: 'Maximum response time on business days' },
+  { value: 20, unit: '+', label: 'Services under one roof — build, grow, operate, automate' },
+  { value: 4, unit: 'h', label: 'Target first response on business days' },
 ];
 
 export const pillars = [
-  { title: 'Fixed scope, fixed price', body: "You know the final number before work starts. If we under-estimate, that's on us — not on your invoice." },
-  { title: 'Senior-only team', body: 'No bait-and-switch. The people on your kickoff call are the people who build your product — named in the contract.' },
-  { title: 'Pay per milestone', body: "Payments are tied to delivered, demo-ed milestones. You only pay for work you've seen running." },
-  { title: 'NDA on day one', body: 'Your idea is protected before you tell us anything. Signed mutual NDA within hours, not days.' },
-  { title: 'Exit without lock-in', body: 'Documented code, your own cloud accounts, your own repositories. Leave any time with everything you paid for.' },
-  { title: 'Security by default', body: 'OWASP-aligned reviews, encrypted secrets, least-privilege access and audit logs on every project — not an upsell.' },
-  { title: 'Radical transparency', body: 'Live project board, weekly written reports and time-stamped decisions. You never have to ask "what\'s happening?"' },
-  { title: 'Performance budget', body: 'Every web build ships with a Lighthouse performance target agreed upfront — and we fix it free if we miss it.' },
+  { title: 'Fixed scope, fixed price', body: 'Your proposal lists scope, deliverables, timeline and price. Fixed-price projects stay fixed unless the scope changes.' },
+  { title: 'Clear payment terms', body: '50% to start, the rest by milestones as agreed, and in full before go-live. No hourly meter running in the background.' },
+  { title: 'Your accounts, your ownership', body: 'Ad accounts, pixels, domains and stores stay in your name. Final deliverables are yours once paid in full.' },
+  { title: 'NDA on request', body: 'We sign a separate NDA before you share details, and keep your information confidential for 3 years after.' },
+  { title: 'No passwords shared', body: 'We work through partner and collaborator access wherever platforms allow it — you can remove it any time.' },
+  { title: 'People check AI work', body: 'We use AI to move faster, but a person on our team reviews every client deliverable before it ships.' },
+  { title: 'Honest reporting', body: 'Reports come straight from Google, Meta and Shopify. We never promise rankings or ROAS we cannot control.' },
+  { title: 'Fair cancellation', body: 'Monthly services have a 3-month minimum, then 30 days notice. Our refund policy is public and simple.' },
 ];
 
 export const future = [
-  { tag: 'AI-native', body: 'Every product is designed for AI copilots, agents and automation from the first sketch.' },
-  { tag: 'Edge-fast', body: 'Edge rendering and global CDNs for sub-second loads on any network, any continent.' },
-  { tag: 'Composable', body: 'Modular, API-first architecture — swap any piece without rebuilding everything.' },
-  { tag: 'Accessible', body: 'WCAG 2.2 AA as a baseline, so your product works for everyone and every regulator.' },
+  { tag: 'AI-native', body: 'Chatbots, product content and automations built into how your business runs — not bolted on later.' },
+  { tag: 'Commerce-first', body: 'Stores, marketplaces, couriers and payments engineered for the way your customers actually buy.' },
+  { tag: 'Measured', body: 'GA4, pixels and conversion tracking set up correctly from day one, so every rupee and dollar is accountable.' },
+  { tag: 'Owned by you', body: 'Your domains, ad accounts, data and code — handed over cleanly, never held hostage.' },
 ];
 
 export const sectors = [
-  { title: 'Fintech & Payments', body: 'Wallets, lending, compliance dashboards' },
-  { title: 'Healthcare', body: 'Telehealth, patient portals, clinical AI' },
-  { title: 'Retail & E-commerce', body: 'Headless stores, B2B ordering, loyalty' },
-  { title: 'Logistics', body: 'Fleet tracking, dispatch, warehouse tools' },
-  { title: 'Real Estate & PropTech', body: 'Listings, CRM, virtual tours' },
-  { title: 'Education', body: 'LMS, assessment engines, AI tutors' },
+  { title: 'Fashion & Apparel', body: 'Shopify stores, catalog, Daraz & Instagram sales' },
+  { title: 'Beauty & Personal Care', body: 'D2C stores, influencer content, reviews' },
+  { title: 'Electronics & Gadgets', body: 'Large catalogs, marketplaces, Shopping ads' },
+  { title: 'Home & Lifestyle', body: 'Product content at scale, bundles, COD flows' },
+  { title: 'Services & Local Business', body: 'Websites, Google Business Profile, local SEO' },
+  { title: 'Startups & SaaS', body: 'Web apps, mobile apps, AI tools and MVPs' },
 ];
 
-export const stack = ['React', 'Next.js', 'Node.js', 'TypeScript', 'Python', 'Flutter', 'React Native', 'PostgreSQL', 'AWS', 'OpenAI', 'Anthropic', 'Kubernetes', 'Figma', 'Shopify'];
-
-const fromPrice = (id: string) => {
-  const p = priceById(id)!;
-  return `${formatUSD(p.from)}–${formatUSD(p.to)}`;
-};
+export const stack = ['Shopify', 'Next.js', 'React', 'WordPress', 'Flutter', 'React Native', 'Daraz', 'Amazon', 'Google Ads', 'Meta Ads', 'TikTok Ads', 'GA4', 'WhatsApp Business', 'OpenAI', 'Anthropic', 'Make', 'n8n'];
 
 // Phrased the way people ask Google and AI assistants, so answer engines can quote them directly.
 export const faqs = [
-  { q: 'How much does a website cost with ilyana Digital?', a: `A business website typically costs ${fromPrice('business')}, a landing page ${fromPrice('landing')} and an e-commerce store ${fromPrice('ecommerce')}. Every project gets a fixed written quote within 48 hours of a free discovery call — no hourly billing.` },
-  { q: 'How much does it cost to build a mobile app?', a: `A cross-platform iOS and Android app typically costs ${fromPrice('mobile')} and takes 8–16 weeks. A web app or SaaS MVP typically costs ${fromPrice('webapp')}.` },
-  { q: 'How long does it take to build a website or app?', a: 'A landing page takes 1–2 weeks, a business website 3–6 weeks, an e-commerce store 4–10 weeks and a web or mobile app 8–16 weeks. You see a live demo every week.' },
-  { q: 'Can you build an AI chatbot or automation for my business?', a: `Yes. We build custom AI assistants, document Q&A, voice and vision tools and workflow automation, typically ${fromPrice('ai')} depending on integrations.` },
-  { q: 'Do you offer business partnerships, revenue share or equity deals?', a: 'Yes. Beyond building, we can run the digital side of your business: Build & Run for one monthly fee, revenue share with lower upfront cost on selected projects, or joining as your technical co-founder for equity. Terms are agreed in writing after a discovery call.' },
-  { q: 'Who owns the code and design?', a: 'You do — 100%. All source code, designs and intellectual property transfer to you as each milestone is paid. Repositories and cloud accounts live under your organisation.' },
-  { q: 'How do you keep me updated?', a: "A live demo every week, a shared project board, a dedicated channel with your team and a written weekly report. You'll always know exactly where things stand." },
-  { q: 'What happens after launch?', a: 'Every launch includes a 30-day free warranty for bugs. After that, you can choose a care plan with guaranteed response times — or take everything in-house. No lock-in.' },
-  { q: 'Which technologies do you use?', a: 'React, Next.js, Node.js and TypeScript for the web; React Native, Flutter, Swift and Kotlin for mobile; OpenAI and Anthropic models for AI; and AWS, Google Cloud, Azure and Kubernetes for infrastructure.' },
-  { q: 'Do you work with international clients?', a: 'Yes. We work remotely with clients across time zones and keep at least four hours of daily overlap with your working day.' },
+  { q: 'How much does a website cost with ilyana Digital?', a: `A landing page starts at ${bothPrices('landing')}, a business website at ${bothPrices('business')} and a Shopify store at ${bothPrices('shopify-starter')}. Every project gets a written proposal with a fixed price before work starts.` },
+  { q: 'How much does it cost to build a mobile app?', a: `A cross-platform iOS and Android app starts at ${bothPrices('mobile')} and usually takes 4–6 weeks. A custom e-commerce or web app starts at ${bothPrices('webapp')}.` },
+  { q: 'How long does it take to build a website or store?', a: 'A landing page takes 2–4 working days, a business website 5–7 working days, a Shopify starter store 7–10 working days and a growth store 10–15 working days.' },
+  { q: 'Do you manage Shopify stores and marketplaces like Daraz and Amazon?', a: `Yes. Store management starts at ${bothPrices('store-starter')}, and marketplace management for Daraz, Amazon or eBay starts at ${bothPrices('marketplace')}.` },
+  { q: 'Can you build an AI or WhatsApp chatbot for my business?', a: `Yes. WhatsApp and website AI chatbots start at ${bothPrices('chatbot')} and handle FAQs, order status, lead capture and human handover.` },
+  { q: 'How do payments work?', a: 'Projects start with a 50% advance; the balance is paid by milestones and in full before go-live. Monthly services are billed in advance with a 3-month minimum term.' },
+  { q: 'Who owns the website, store and ad accounts?', a: 'You do. Ad accounts, pixels, domains and stores stay in your name, and the final deliverables made for you become yours on full payment.' },
+  { q: 'Do you guarantee rankings or sales?', a: 'No honest agency can. Results depend on your market, budget, product and platforms. We guarantee the work, the process and transparent reporting.' },
+  { q: 'Do you work with international clients?', a: 'Yes. We are based in Karachi, Pakistan and work remotely with clients worldwide, billing in USD, GBP, AED or local currency.' },
 ];
 
-export const needs = ['Web platform', 'Mobile app', 'AI & automation', 'Brand & design', 'Cloud & DevOps', 'Growth'];
+export const needs = ['Website / store', 'Mobile app', 'Branding & design', 'SEO & ads', 'Store / marketplace management', 'AI & automation'];
 
 export const partnership = {
   title: "We don't just build your website.",
   accent: 'We help run your business.',
   lede:
-    "Most agencies hand over a website and disappear. ilyana works as your long-term technology partner — we design, build, launch, market and operate the digital side of your business alongside you. Because when you grow, we grow.",
+    "Most agencies hand over a website and disappear. ilyana works as your long-term partner — we build, market, operate and automate the digital side of your business alongside you. Because when you grow, we grow.",
   equation: [
     { you: 'Your idea', us: 'Our effort' },
     { you: 'Your investment', us: 'Our work' },
   ],
   result: 'A business we grow together',
   models: [
-    { tag: 'Build & Run', title: 'We build it — and keep it running', body: 'Product, hosting, security, updates, marketing and support handled by one team for one predictable monthly partnership fee.' },
-    { tag: 'Revenue share', title: 'Lower upfront, shared success', body: 'For selected projects we reduce the upfront cost in exchange for a share of the revenue the product earns. We only win when you do.' },
-    { tag: 'Tech co-founder', title: 'Your technical co-founder', body: 'For the right founders, our senior team joins as your technology partner for equity — turning your idea into a company, not just an app.' },
+    { tag: 'Build & Run', title: 'We build it — and keep it running', body: 'Store, marketing, operations and support handled by one team for one predictable monthly partnership fee.' },
+    { tag: 'Revenue share', title: 'Lower upfront, shared success', body: 'For selected projects we reduce the upfront cost in exchange for a share of the revenue the business earns. We only win when you do.' },
+    { tag: 'Tech co-founder', title: 'Your technical co-founder', body: 'For the right founders, our team joins as your technology partner for equity — turning your idea into a company, not just an app.' },
   ],
-  runs: ['Product & tech', 'Hosting & security', 'Marketing & SEO', 'Customer support tools', 'Analytics & growth', 'Continuous improvements'],
+  runs: ['Store & website', 'Marketing & SEO', 'Listings & catalog', 'Marketplaces', 'Customer chat & support', 'Automation & reporting'],
   note: 'Every partnership is tailored. Terms are agreed in writing after a free discovery call.',
 };

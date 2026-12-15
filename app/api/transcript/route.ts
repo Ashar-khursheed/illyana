@@ -1,4 +1,4 @@
-import nodemailer from 'nodemailer';
+import { notifyTeam, saveLead } from '@/lib/mail';
 
 // Emails each finished chat to the ilyana team over plain SMTP (free with e.g. a Gmail app password).
 export const runtime = 'nodejs';
@@ -74,28 +74,19 @@ export async function POST(req: Request) {
   }
   if (!payload) return Response.json({ ok: false, error: 'invalid' }, { status: 400 });
 
-  const { SMTP_HOST, SMTP_PORT, SMTP_USER, SMTP_PASS, TRANSCRIPT_TO, SMTP_FROM } = process.env;
   const { text, html, who } = render(payload);
+  // Every chat is kept in Admin → Leads.
+  const saved = await saveLead({
+    kind: 'chat', name: payload.visitor?.name, email: payload.visitor?.email, page: payload.page,
+    data: { reason: payload.reason, sessionId: payload.sessionId, messages: payload.messages },
+  });
 
-  if (!SMTP_HOST || !SMTP_USER || !SMTP_PASS || !TRANSCRIPT_TO) {
-    console.warn('[transcript] SMTP not configured — transcript not emailed:\n' + text);
-    return Response.json({ ok: false, error: 'not_configured' }, { status: 503 });
-  }
-
+  let emailed = false;
   try {
-    const port = Number(SMTP_PORT) || 465;
-    const transport = nodemailer.createTransport({ host: SMTP_HOST, port, secure: port === 465, auth: { user: SMTP_USER, pass: SMTP_PASS } });
-    await transport.sendMail({
-      from: SMTP_FROM || `ilyana Website <${SMTP_USER}>`,
-      to: TRANSCRIPT_TO,
-      replyTo: payload.visitor?.email || undefined,
-      subject: `Website chat — ${who}`,
-      text,
-      html,
-    });
-    return Response.json({ ok: true });
+    emailed = await notifyTeam(`Website chat — ${who}`, text, html, payload.visitor?.email || undefined);
   } catch (err) {
     console.error('[transcript] send failed', err);
-    return Response.json({ ok: false, error: 'send_failed' }, { status: 502 });
   }
+  if (!saved && !emailed) return Response.json({ ok: false, error: 'not_configured' }, { status: 503 });
+  return Response.json({ ok: true });
 }

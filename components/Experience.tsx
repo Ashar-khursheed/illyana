@@ -31,6 +31,10 @@ export function Experience() {
       return;
     }
 
+    // Lock scrolling while the intro loader plays (only the home page has one).
+    body.classList.add('is-loading');
+    cleanups.push(() => body.classList.remove('is-loading'));
+
     // The intro plays from the top, so never restore a mid-page scroll position on reload.
     history.scrollRestoration = 'manual';
     window.scrollTo(0, 0);
@@ -79,7 +83,7 @@ export function Experience() {
         .to('.hero .reveal-up', { opacity: 1, y: 0, duration: 1.2, stagger: .1 }, '-=1.1')
         .from('.hero__meta', { opacity: 0, duration: 1 }, '-=.8')
         // Animate the nav's children, not .nav itself, so inline transforms never fight the .is-hidden class.
-        .from('.nav > *', { y: -30, opacity: 0, duration: 1, stagger: .08 }, '-=1.2');
+        .from('.nav > .brand, .nav > .sn-links, .nav > .sn-right', { y: -30, opacity: 0, duration: 1, stagger: .08 }, '-=1.2');
 
       gsap.to('.hero__inner', {
         yPercent: -18, opacity: .2, ease: 'none',

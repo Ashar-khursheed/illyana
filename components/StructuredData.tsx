@@ -25,7 +25,7 @@ export function StructuredData({ faqs, settings }: { faqs: { q: string; a: strin
       address: { '@type': 'PostalAddress', streetAddress: ADDRESS.street, addressLocality: ADDRESS.city, addressCountry: ADDRESS.countryCode },
       areaServed: ['Worldwide', 'PK'],
       knowsAbout: ['Shopify', 'E-commerce', 'Website development', 'Mobile apps', 'SEO', 'Google Ads', 'Meta Ads', 'Social media marketing', 'Daraz', 'Amazon', 'AI chatbots', 'Business automation'],
-      contactPoint: [{ '@type': 'ContactPoint', contactType: 'sales', email: settings.email, telephone: settings.whatsappDisplay.replace(/\s/g, ''), availableLanguage: ['English', 'Urdu'], areaServed: ['Worldwide', 'PK'] }],
+      contactPoint: [settings.whatsappDisplay, settings.whatsapp2Display].filter(Boolean).map(t => ({ '@type': 'ContactPoint', contactType: 'sales', email: settings.email, telephone: t.replace(/\s/g, ''), availableLanguage: ['English', 'Urdu'], areaServed: ['Worldwide', 'PK'] })),
       ...(sameAs.length ? { sameAs } : {}),
     },
     {

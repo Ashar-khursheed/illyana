@@ -1,6 +1,6 @@
 import { CatalogItem, priceText, Region } from './catalog';
 import { CONTACT_EMAIL } from './content';
-import { WHATSAPP_DISPLAY, WHATSAPP_LINK } from './site';
+import { WHATSAPP2_DISPLAY, WHATSAPP2_LINK, WHATSAPP_DISPLAY, WHATSAPP_LINK } from './site';
 
 /**
  * Free, fully in-browser assistant: keyword intent matching over the site's own knowledge.
@@ -193,7 +193,7 @@ export function reply(input: string, ctx: BotContext, env: BotEnv): BotReply {
     case 'services':
       return { text: 'We cover four areas — **Build, Grow, Operate, Automate**. Tap one to see starting prices:', card: { type: 'services' } };
     case 'contact':
-      return { text: `Of course — a real person will reply. Leave your details below, message us on [WhatsApp ${WHATSAPP_DISPLAY}](${WHATSAPP_LINK}) or email **${CONTACT_EMAIL}**.`, card: { type: 'lead' } };
+      return { text: `Of course — a real person will reply. Leave your details below, message us on WhatsApp at [${WHATSAPP_DISPLAY}](${WHATSAPP_LINK}) or [${WHATSAPP2_DISPLAY}](${WHATSAPP2_LINK}), or email **${CONTACT_EMAIL}**.`, card: { type: 'lead' } };
     case 'support': {
       const care = find('care');
       return { text: `Every development project includes a **30-day free bug-fix warranty**.${care ? ` After that, a care plan starts at **${price(care)}** for updates, backups, uptime and small fixes.` : ''}`, chips: [CHIPS.trust, CHIPS.human] };

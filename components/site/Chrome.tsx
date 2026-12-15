@@ -35,7 +35,8 @@ export async function SiteFooter() {
           <p className="sf-about">A 360° e-commerce and technology company — one accountable team for the whole digital side of your business.</p>
           <ul className="sf-contact">
             <li><span className="mono">Email</span><a href={`mailto:${settings.email}`}>{settings.email}</a></li>
-            <li><span className="mono">WhatsApp</span><a href={settings.whatsappLink} target="_blank" rel="noopener noreferrer">{settings.whatsappDisplay}</a></li>
+            <li><span className="mono">WhatsApp</span><a href={settings.whatsappLink} target="_blank" rel="noopener noreferrer">{settings.whatsappDisplay}</a>
+              {settings.whatsapp2Display && <><br /><a href={settings.whatsapp2Link || '#'} target="_blank" rel="noopener noreferrer">{settings.whatsapp2Display}</a></>}</li>
             <li><span className="mono">Office</span><address>{settings.address}</address></li>
           </ul>
           {social.length > 0 && (

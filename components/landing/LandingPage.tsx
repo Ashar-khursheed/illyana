@@ -220,11 +220,16 @@ export async function LandingPage({ l }: { l: Landing }) {
   );
 }
 
-export function ContactAside({ settings }: { settings: { email: string; whatsappLink: string; whatsappDisplay: string; address: string } }) {
+type ContactSettings = { email: string; whatsappLink: string; whatsappDisplay: string; whatsapp2Link?: string; whatsapp2Display?: string; address: string };
+
+export function ContactAside({ settings }: { settings: ContactSettings }) {
   return (
     <aside className="contact__aside">
       <div><span className="mono">Email</span><a href={`mailto:${settings.email}`} className="biglink">{settings.email}</a></div>
-      <div><span className="mono">WhatsApp</span><a href={settings.whatsappLink} className="biglink" target="_blank" rel="noopener noreferrer">{settings.whatsappDisplay}</a></div>
+      <div className="contact__phones"><span className="mono">WhatsApp</span>
+        <a href={settings.whatsappLink} className="biglink" target="_blank" rel="noopener noreferrer">{settings.whatsappDisplay}</a>
+        {settings.whatsapp2Display && <a href={settings.whatsapp2Link || '#'} className="biglink" target="_blank" rel="noopener noreferrer">{settings.whatsapp2Display}</a>}
+      </div>
       <div><span className="mono">Office</span><p>{settings.address}</p></div>
       <div><span className="mono">Next step</span><p>A short call → a written proposal with scope, timeline and a fixed price.</p></div>
     </aside>

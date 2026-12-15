@@ -354,3 +354,4 @@
   .ai-core { position: relative; left: auto; right: auto; top: auto; transform: none; width: 120px; margin: 8px auto; }
   .ai-stats { flex-direction: column; }
 }
+.contact__phones { display: flex; flex-direction: column; gap: 6px; align-items: flex-start; }

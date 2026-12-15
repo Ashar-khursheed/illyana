@@ -1,5 +1,5 @@
 import { faqs, future, manifesto, marqueeItems, partnership, pillarCards, pillars, sectors, stack, stats, steps } from './content';
-import { ADDRESS, WHATSAPP_DISPLAY, WHATSAPP_LINK } from './site';
+import { ADDRESS, WHATSAPP2_DISPLAY, WHATSAPP2_LINK, WHATSAPP_DISPLAY, WHATSAPP_LINK } from './site';
 import { CONTACT_EMAIL } from './content';
 
 /** Everything on the home page that the admin panel can edit. */
@@ -29,6 +29,9 @@ export const defaultSettings = {
   email: CONTACT_EMAIL,
   whatsappDisplay: WHATSAPP_DISPLAY,
   whatsappLink: WHATSAPP_LINK,
+  /** Second number; leave empty to hide it. */
+  whatsapp2Display: WHATSAPP2_DISPLAY,
+  whatsapp2Link: WHATSAPP2_LINK,
   address: ADDRESS.oneLine,
   status: 'Booking new projects',
   social: { instagram: '', facebook: '', linkedin: '', tiktok: '', youtube: '' },

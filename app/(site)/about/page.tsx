@@ -73,7 +73,7 @@ export default async function AboutPage() {
             <div><dt className="mono">Company</dt><dd><span className="nocase">ilyana</span> Digital (Private) Limited</dd></div>
             <div><dt className="mono">Office</dt><dd>{settings.address}</dd></div>
             <div><dt className="mono">Email</dt><dd><a href={`mailto:${settings.email}`}>{settings.email}</a></dd></div>
-            <div><dt className="mono">WhatsApp</dt><dd><a href={settings.whatsappLink} target="_blank" rel="noopener noreferrer">{settings.whatsappDisplay}</a></dd></div>
+            <div><dt className="mono">WhatsApp</dt><dd><a href={settings.whatsappLink} target="_blank" rel="noopener noreferrer">{settings.whatsappDisplay}</a>{settings.whatsapp2Display && <><br /><a href={settings.whatsapp2Link || '#'} target="_blank" rel="noopener noreferrer">{settings.whatsapp2Display}</a></>}</dd></div>
           </dl>
           <a href="/free-audit" className="btn">Get a free audit <span className="arrow">→</span></a>
         </div>

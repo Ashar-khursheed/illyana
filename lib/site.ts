@@ -12,6 +12,8 @@ export const SITE_URL = (
 // Company details as stated in our Privacy Policy and Terms of Service.
 export const WHATSAPP_DISPLAY = '+92 320 1241896';
 export const WHATSAPP_LINK = 'https://wa.me/923201241896';
+export const WHATSAPP2_DISPLAY = '+92 312 7279764';
+export const WHATSAPP2_LINK = 'https://wa.me/923127279764';
 export const ADDRESS = {
   street: '202, 8/8, 3C, Nazimabad Block 3',
   city: 'Karachi',

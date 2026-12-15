@@ -115,10 +115,40 @@ export const siteSchema: Field[] = [
   { key: 'email', label: 'Contact email', type: 'text' },
   { key: 'whatsappDisplay', label: 'WhatsApp (shown)', type: 'text' },
   { key: 'whatsappLink', label: 'WhatsApp link', type: 'url', hint: 'e.g. https://wa.me/923201241896' },
+  { key: 'whatsapp2Display', label: 'Second WhatsApp (shown)', type: 'text', hint: 'Leave empty to hide' },
+  { key: 'whatsapp2Link', label: 'Second WhatsApp link', type: 'url', hint: 'e.g. https://wa.me/923127279764' },
   { key: 'address', label: 'Office address', type: 'textarea' },
   { key: 'status', label: 'Availability status', type: 'text' },
   { key: 'social', label: 'Social profiles', type: 'object', open: true, fields: [
     { key: 'instagram', label: 'Instagram URL', type: 'url' }, { key: 'facebook', label: 'Facebook URL', type: 'url' },
     { key: 'linkedin', label: 'LinkedIn URL', type: 'url' }, { key: 'tiktok', label: 'TikTok URL', type: 'url' }, { key: 'youtube', label: 'YouTube URL', type: 'url' },
   ] },
+];
+
+const MONEY = (label: string): Field => ({ key: label === 'USD (Global)' ? 'usd' : 'pkr', label, type: 'object', open: true, fields: [
+  { key: 'label', label: 'Price text', type: 'text', hint: label === 'USD (Global)' ? 'e.g. $1,000 or From $3,000' : 'e.g. PKR 95,000 or From PKR 350,000' },
+  { key: 'suffix', label: 'After the price (optional)', type: 'text', hint: 'e.g. /month, per SKU, or 15% of spend' },
+  { key: 'min', label: 'Lowest number (for estimates & Google)', type: 'number' },
+] });
+
+export const priceSchema: Field[] = [
+  { key: 'items', label: 'Price list', type: 'list', itemTitle: 'name', itemLabel: 'package', hint: 'Order here is the order on the Pricing page.', fields: [
+    { key: 'name', label: 'Package name', type: 'text' },
+    { key: 'id', label: 'ID (used by service pages)', type: 'text', hint: 'Lowercase, no spaces. Changing it unlinks service pages that use it.' },
+    { key: 'group', label: 'Group', type: 'select', options: GROUPS },
+    { key: 'timeline', label: 'Timeline', type: 'text' },
+    { key: 'includes', label: 'What is included (comma separated)', type: 'textarea' },
+    MONEY('USD (Global)'),
+    MONEY('PKR (Pakistan)'),
+    { key: 'active', label: 'Show on the website', type: 'bool' },
+  ] },
+];
+
+export const seoSettingsSchema: Field[] = [
+  { key: 'verification', label: 'Search engine verification', type: 'object', open: true, fields: [
+    { key: 'google', label: 'Google Search Console code', type: 'text', hint: 'Only the content="…" value of the meta tag' },
+    { key: 'bing', label: 'Bing Webmaster code (msvalidate.01)', type: 'text' },
+  ] },
+  { key: 'robotsExtra', label: 'Extra robots.txt rules', type: 'textarea', hint: 'One per line, e.g. Disallow: /drafts/' },
+  { key: 'sitemapExtra', label: 'Extra sitemap URLs', type: 'strings', itemLabel: 'URL', hint: 'Paths like /landing/eid-sale or full URLs' },
 ];

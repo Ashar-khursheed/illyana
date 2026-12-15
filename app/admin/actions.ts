@@ -11,7 +11,19 @@ import { slugify } from '@/lib/markdown';
 
 const str = (f: FormData, k: string, max = 20000) => String(f.get(k) ?? '').trim().slice(0, max);
 const bool = (f: FormData, k: string) => f.get(k) === 'on' || f.get(k) === 'true' || f.get(k) === '1';
-const refreshSite = () => revalidatePath('/', 'layout');
+/**
+ * Refresh this deployment's pages, and — when the admin runs on a different host
+ * (e.g. Hostinger) from the public site (e.g. Vercel) — ask that site to refresh too.
+ */
+const refreshSite = () => {
+  revalidatePath('/', 'layout');
+  const url = process.env.PUBLIC_SITE_REVALIDATE_URL;
+  const secret = process.env.REVALIDATE_SECRET;
+  if (url && secret) {
+    fetch(url, { method: 'POST', headers: { authorization: `Bearer ${secret}` }, signal: AbortSignal.timeout(8000) })
+      .catch(err => console.error('Remote revalidate failed:', err));
+  }
+};
 const back = (path: string, msg = 'saved'): never => redirect(`${path}${path.includes('?') ? '&' : '?'}toast=${msg}`);
 
 function parseData(f: FormData) {
@@ -82,7 +94,8 @@ export async function deleteService(f: FormData) {
 // ---------- pricing ----------
 export async function savePriceItems(f: FormData) {
   await requireAdmin();
-  const items = parseData(f) as { id: string; group: string; name: string; includes: string; timeline: string; usd: unknown; pkr: unknown; active?: boolean }[];
+  const raw = parseData(f);
+  const items = (Array.isArray(raw) ? raw : raw?.items ?? []) as { id: string; group: string; name: string; includes: string; timeline: string; usd: unknown; pkr: unknown; active?: boolean }[];
   const ids = items.map(i => slugify(i.id)).filter(Boolean);
   for (const [i, it] of items.entries()) {
     const id = slugify(it.id);
@@ -119,7 +132,8 @@ export async function savePost(f: FormData) {
   const slug = slugify(str(f, 'slug', 190) || title);
   if (!title || !slug) throw new Error('Title is required');
   const status = str(f, 'status', 20) === 'published' ? 'published' : 'draft';
-  const publishedAt = str(f, 'published_at', 30) || null;
+  // <input type=datetime-local> sends 2026-12-15T10:30; MySQL wants a space instead of the T.
+  const publishedAt = str(f, 'published_at', 30).replace('T', ' ') || null;
   const values = [slug, title, str(f, 'excerpt', 1000), str(f, 'body', 1_000_000), str(f, 'cover_url', 500), str(f, 'author', 120) || 'ilyana Digital',
     str(f, 'tags', 255), status, status === 'published' ? publishedAt ?? new Date().toISOString().slice(0, 19).replace('T', ' ') : publishedAt,
     str(f, 'seo_title', 255), str(f, 'seo_description', 1000)];

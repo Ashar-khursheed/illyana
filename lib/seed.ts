@@ -3,6 +3,7 @@ import { query } from './db';
 import { defaultHome, defaultSettings } from './home';
 import { landings } from './landings';
 import { legalSeed } from './legal-seed';
+import { legalUpdates } from './legal-updates';
 import { blogSeed } from './blog-seed';
 import { SCHEMA } from './schema';
 import { hashPassword } from './auth';
@@ -55,8 +56,8 @@ const RENAMED_SLUGS = ['ui-ux-design-agency', 'content-creative-agency', 'ai-cha
 
 /**
  * Overwrites the service pages and home page with the latest built-in copy (e.g. after a content
- * update ships in code). Services the admin created themselves, prices, blog, legal pages and
- * settings are left alone.
+ * update ships in code), and applies known wording updates to legal pages. Services the admin
+ * created themselves, prices, blog posts and settings are left alone.
  */
 export async function loadBuiltInContent() {
   await query(`DELETE FROM services WHERE slug IN (${RENAMED_SLUGS.map(() => '?').join(', ')})`, RENAMED_SLUGS);
@@ -68,4 +69,8 @@ export async function loadBuiltInContent() {
   }
   await query('INSERT INTO settings (k, v) VALUES (?, ?) ON DUPLICATE KEY UPDATE v = VALUES(v)', ['home', JSON.stringify(defaultHome)]);
   await query("DELETE FROM settings WHERE k = 'work'");
+  // Targeted wording updates to legal pages; other admin edits to those pages are kept.
+  for (const u of legalUpdates) {
+    await query('UPDATE legal_pages SET body = REPLACE(body, ?, ?) WHERE slug = ?', [u.from, u.to, u.slug]);
+  }
 }

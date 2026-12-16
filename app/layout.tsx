@@ -3,6 +3,7 @@ import localFont from 'next/font/local';
 import './globals.css';
 import { site } from '@/lib/site';
 import { getSettings } from '@/lib/data';
+import { CONSENT_DEFAULTS_JS, GTM_ID, GTM_JS } from '@/lib/consent-defaults';
 
 // Self-hosted so builds never depend on reaching Google Fonts.
 const sans = localFont({ src: './fonts/inter-tight.woff2', weight: '100 900', variable: '--font-sans', display: 'swap' });
@@ -58,7 +59,15 @@ export const viewport: Viewport = { themeColor: site.themeColor, colorScheme: 'l
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en" className={`js ${sans.variable} ${serif.variable} ${mono.variable}`}>
-      <body>{children}</body>
+      <head>
+        {/* 1. Consent Mode defaults (denied until the visitor chooses), 2. Google Tag Manager. */}
+        <script dangerouslySetInnerHTML={{ __html: CONSENT_DEFAULTS_JS }} />
+        <script dangerouslySetInnerHTML={{ __html: GTM_JS }} />
+      </head>
+      <body>
+        <noscript><iframe src={`https://www.googletagmanager.com/ns.html?id=${GTM_ID}`} height="0" width="0" style={{ display: 'none', visibility: 'hidden' }} title="Google Tag Manager" /></noscript>
+        {children}
+      </body>
     </html>
   );
 }

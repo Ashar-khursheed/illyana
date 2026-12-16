@@ -57,7 +57,14 @@ export function ContactForm({ source = 'Home page', kind = 'contact', preselect 
     setState('sending');
     try {
       const res = await fetch('/api/lead', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
-      if (res.ok) { setState('sent'); return; }
+      if (res.ok) {
+        // Analytics: fire once, only after the server confirmed the lead (never on click or on errors).
+        const w = window as unknown as { dataLayer?: object[] };
+        w.dataLayer = w.dataLayer || [];
+        w.dataLayer.push({ event: 'generate_lead', form_name: kind === 'audit' ? 'free_audit_form' : 'contact_form', form_source: source });
+        setState('sent');
+        return;
+      }
       if (res.status === 503) {
         const body = Object.entries(payload).filter(([k, v]) => v && k !== 'hp' && k !== 'kind').map(([k, v]) => `${k}: ${v}`).join('\n');
         window.location.href = `mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent(`${kind === 'audit' ? 'Free audit' : 'Enquiry'} — ${payload.name}`)}&body=${encodeURIComponent(body)}`;

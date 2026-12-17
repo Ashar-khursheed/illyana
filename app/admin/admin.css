@@ -213,3 +213,13 @@ td small, td .ad-muted { display: block; }
   .ad-table { display: block; overflow-x: auto; }
   .ad-danger { flex-direction: column; align-items: flex-start; }
 }
+
+/* Lead detail: keep long emails/URLs inside the card, readable chat bubbles */
+.ad-dl dd { min-width: 0; overflow-wrap: anywhere; }
+.ad-dl dd a { color: var(--accent, #0E7C5A); text-decoration: none; }
+.ad-dl dd a:hover { text-decoration: underline; }
+.ad-lead-side .ad-dl div { grid-template-columns: 64px minmax(0, 1fr); }
+.ad-chat__msg p { margin: 0; overflow-wrap: anywhere; line-height: 1.5; }
+.ad-chat__msg a { color: var(--accent, #0E7C5A); font-weight: 600; text-decoration: underline; text-underline-offset: 2px; }
+.ad-chat__msg--user a { color: #fff; }
+.ad-chat__msg strong { font-weight: 600; }

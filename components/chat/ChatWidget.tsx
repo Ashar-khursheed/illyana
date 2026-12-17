@@ -173,20 +173,24 @@ function EstimatorCard({ onResult, done }: { onResult: (summary: string, reply: 
   );
 }
 
-function LeadCard({ ctx, onSubmit, done }: { ctx: BotContext; onSubmit: (name: string, email: string) => void; done: boolean }) {
+function LeadCard({ ctx, onSubmit, done }: { ctx: BotContext; onSubmit: (name: string, email: string, phone: string) => void; done: boolean }) {
   const [name, setName] = useState(ctx.name ?? '');
   const [email, setEmail] = useState(ctx.email ?? '');
-  const [bad, setBad] = useState(false);
+  const [phone, setPhone] = useState(ctx.phone ?? '');
+  const [bad, setBad] = useState<{ email?: boolean; phone?: boolean }>({});
   if (done) return null;
   const submit = (e: FormEvent) => {
     e.preventDefault();
-    if (!/^\S+@\S+\.\S+$/.test(email)) { setBad(true); return; }
-    onSubmit(name.trim(), email.trim());
+    const digits = phone.replace(/\D/g, '').length;
+    const errs = { email: !/^\S+@\S+\.\S+$/.test(email), phone: digits < 7 || digits > 15 };
+    if (errs.email || errs.phone) { setBad(errs); return; }
+    onSubmit(name.trim(), email.trim(), phone.trim());
   };
   return (
     <form className="ila-card ila-lead" onSubmit={submit}>
       <input value={name} onChange={e => setName(e.target.value)} placeholder="Your name" autoComplete="name" aria-label="Your name" />
-      <input value={email} onChange={e => { setEmail(e.target.value); setBad(false); }} placeholder="Work email" type="email" autoComplete="email" aria-label="Work email" className={bad ? 'is-bad' : ''} />
+      <input value={email} onChange={e => { setEmail(e.target.value); setBad(b => ({ ...b, email: false })); }} placeholder="Work email" type="email" autoComplete="email" aria-label="Work email" className={bad.email ? 'is-bad' : ''} />
+      <input value={phone} onChange={e => { setPhone(e.target.value); setBad(b => ({ ...b, phone: false })); }} placeholder="WhatsApp number (e.g. +92 300 1234567)" type="tel" autoComplete="tel" inputMode="tel" aria-label="WhatsApp number" className={bad.phone ? 'is-bad' : ''} />
       <button className="ila-cta" type="submit">Send to a senior lead →</button>
       <small>A person replies · NDA available on request</small>
     </form>
@@ -206,6 +210,7 @@ export function ChatWidget() {
   const [ending, setEnding] = useState(false);
   const [ended, setEnded] = useState(false);
   const [endEmail, setEndEmail] = useState('');
+  const [endPhone, setEndPhone] = useState('');
   const [listening, setListening] = useState(false);
   const [ph, setPh] = useState(0);
   const [doneCards, setDoneCards] = useState<string[]>([]);
@@ -271,7 +276,7 @@ export function ChatWidget() {
   // ---- transcript ----
   const transcriptBody = (reason: string) => JSON.stringify({
     messages: messagesRef.current.map(({ from, text, at }) => ({ from, text, at })),
-    visitor: { name: ctx.current.name, email: ctx.current.email },
+    visitor: { name: ctx.current.name, email: ctx.current.email, phone: ctx.current.phone },
     page: location.href,
     reason,
     sessionId: sessionId.current,
@@ -321,15 +326,16 @@ export function ChatWidget() {
     setInput('');
     const r = reply(text, ctx.current, { catalog, region });
     botSay(r, 450 + Math.min(text.length * 12, 700));
-    if (ctx.current.email && /@/.test(text)) setTimeout(() => sendTranscript('lead shared email'), 1400);
+    if ((ctx.current.email || ctx.current.phone) && /@|\d{5}/.test(text.replace(/[\s().-]/g, ''))) setTimeout(() => sendTranscript('lead shared contact details'), 1400);
   };
 
-  const onLead = (cardId: string) => (name: string, email: string) => {
+  const onLead = (cardId: string) => (name: string, email: string, phone: string) => {
     ctx.current.name = name || ctx.current.name;
     ctx.current.email = email;
+    ctx.current.phone = phone;
     setDoneCards(d => [...d, cardId]);
-    push({ from: 'user', text: `${name ? `${name} · ` : ''}${email}` });
-    botSay({ text: `Thanks${name ? `, ${name.split(' ')[0]}` : ''}! ✅ A senior lead will email **${email}** within 4 business hours. Anything else you'd like to ask meanwhile?`, chips: [CHIPS.process, CHIPS.trust] });
+    push({ from: 'user', text: [name, email, phone].filter(Boolean).join(' · ') });
+    botSay({ text: `Thanks${name ? `, ${name.split(' ')[0]}` : ''}! ✅ A senior lead will contact you on **${phone}** or **${email}** within 4 business hours. Anything else you'd like to ask meanwhile?`, chips: [CHIPS.process, CHIPS.trust] });
     setTimeout(() => sendTranscript('lead form submitted'), 1300);
   };
 
@@ -339,15 +345,16 @@ export function ChatWidget() {
     botSay(r, 800);
   };
 
-  const endChat = async (withEmail?: string) => {
+  const endChat = async (withEmail?: string, withPhone?: string) => {
     if (withEmail && /^\S+@\S+\.\S+$/.test(withEmail)) ctx.current.email = withEmail;
+    if (withPhone && withPhone.replace(/\D/g, '').length >= 7) ctx.current.phone = withPhone.trim();
     setEnding(false);
     await sendTranscript('visitor ended the chat');
     setEnded(true);
   };
 
   const restart = () => {
-    setMessages([]); setEnded(false); setDoneCards([]); ctx.current = {}; sentCount.current = 0; sessionId.current = newSession();
+    setMessages([]); setEnded(false); setDoneCards([]); setEndPhone(''); setEndEmail(''); ctx.current = {}; sentCount.current = 0; sessionId.current = newSession();
     botSay(WELCOME, 400);
   };
 
@@ -424,7 +431,7 @@ export function ChatWidget() {
             <em><i />{typing ? 'typing…' : 'Instant estimates · human reply within 4 hours'}</em>
           </div>
           {userCount > 0 && !ended && (
-            <button className="ila-end" onClick={() => (ctx.current.email ? endChat() : setEnding(true))}>End chat</button>
+            <button className="ila-end" onClick={() => (ctx.current.email && ctx.current.phone ? endChat() : setEnding(true))}>End chat</button>
           )}
           <button className="ila-icon" onClick={() => setOpen(false)} aria-label="Minimize chat">
             <svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6" /></svg>
@@ -453,10 +460,11 @@ export function ChatWidget() {
           {ending && (
             <div className="ila-sheet">
               <b>Before you go 👋</b>
-              <p>Leave your email so a senior lead can follow up (optional).</p>
-              <input value={endEmail} onChange={e => setEndEmail(e.target.value)} placeholder="you@company.com" type="email" aria-label="Your email" />
+              <p>Leave your WhatsApp number or email so a senior lead can follow up (optional).</p>
+              {!ctx.current.phone && <input value={endPhone} onChange={e => setEndPhone(e.target.value)} placeholder="WhatsApp number" type="tel" inputMode="tel" autoComplete="tel" aria-label="Your WhatsApp number" />}
+              {!ctx.current.email && <input value={endEmail} onChange={e => setEndEmail(e.target.value)} placeholder="you@company.com" type="email" aria-label="Your email" />}
               <div className="ila-sheet__row">
-                <button className="ila-cta" onClick={() => endChat(endEmail)}>End &amp; send</button>
+                <button className="ila-cta" onClick={() => endChat(endEmail, endPhone)}>End &amp; send</button>
                 <button className="ila-link" onClick={() => endChat()}>Just end</button>
               </div>
             </div>
@@ -466,7 +474,7 @@ export function ChatWidget() {
             <div className="ila-endcard">
               <div className="ila-endcard__tick">✓</div>
               <b>Chat ended — thank you!</b>
-              <p>Our team has your conversation{ctx.current.email ? ` and will reply to ${ctx.current.email}` : ''}.</p>
+              <p>Our team has your conversation{ctx.current.phone || ctx.current.email ? ` and will contact you on ${ctx.current.phone || ctx.current.email}` : ''}.</p>
               <button className="ila-cta" onClick={restart}>Start a new chat</button>
             </div>
           )}

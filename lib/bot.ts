@@ -16,7 +16,7 @@ export type Card =
   | { type: 'process' };
 
 export type BotReply = { text: string; card?: Card; chips?: string[] };
-export type BotContext = { name?: string; email?: string; lastService?: string };
+export type BotContext = { name?: string; email?: string; phone?: string; lastService?: string };
 export type BotEnv = { catalog: CatalogItem[]; region: Region };
 
 export const CHIPS = {
@@ -94,6 +94,9 @@ const INTENTS: Record<string, string[]> = {
 };
 
 const EMAIL_RE = /[\w.+-]+@[\w-]+\.[\w.-]+/;
+/** A phone / WhatsApp number: optional +, then 7–15 digits with spaces, dashes or brackets. */
+export const PHONE_RE = /(?:\+|00)?\d[\d\s().-]{6,18}\d/;
+export const phoneDigits = (s: string) => s.replace(/\D/g, '');
 const NAME_RE = /\b(?:my name is|i am|i'm|this is|name's)\s+([a-z][a-z'-]{1,30}(?:\s+[a-z][a-z'-]{1,30})?)/i;
 const cap = (s: string) => s.replace(/\b\w/g, c => c.toUpperCase());
 
@@ -128,9 +131,15 @@ export function reply(input: string, ctx: BotContext, env: BotEnv): BotReply {
   const email = input.match(EMAIL_RE)?.[0];
   const name = input.match(NAME_RE)?.[1];
   if (name) ctx.name = cap(name);
-  if (email) {
-    ctx.email = email;
-    return { text: `Thanks${ctx.name ? `, ${ctx.name}` : ''}! ✅ I've noted **${email}**. A senior lead will get back to you soon with next steps.`, chips: [CHIPS.estimate, CHIPS.process] };
+  const phoneMatch = input.replace(EMAIL_RE, ' ').match(PHONE_RE)?.[0];
+  const phone = phoneMatch && phoneDigits(phoneMatch).length >= 10 && phoneDigits(phoneMatch).length <= 15 ? phoneMatch.trim() : undefined;
+  if (phone) ctx.phone = phone;
+  if (email) ctx.email = email;
+  if (email || phone) {
+    const noted = [email, phone].filter(Boolean).map(v => `**${v}**`).join(' and ');
+    const ask = !ctx.phone ? ' Could you also share your **WhatsApp number**? It is the fastest way to reach you.'
+      : !ctx.email ? ' Could you also share your **email** for the written proposal?' : '';
+    return { text: `Thanks${ctx.name ? `, ${ctx.name}` : ''}! ✅ I've noted ${noted}. A senior lead will get back to you within 4 business hours.${ask}`, chips: ask ? undefined : [CHIPS.estimate, CHIPS.process] };
   }
 
   if (text === CHIPS.estimate.toLowerCase()) {

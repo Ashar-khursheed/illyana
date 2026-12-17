@@ -15,9 +15,23 @@ export async function notifyTeam(subject: string, text: string, html: string, re
 }
 
 /** Stores a form submission or chat in Admin → Leads. Never throws. */
-export async function saveLead(lead: { kind: string; name?: string; email?: string; phone?: string; page?: string; data: unknown }) {
+export async function saveLead(lead: { kind: string; name?: string; email?: string; phone?: string; page?: string; data: unknown; sessionId?: string }) {
   if (!dbConfigured()) return false;
   try {
+    if (lead.sessionId) {
+      // Chats are sent again as they grow; keep them in one lead (found by the session id stored in data).
+      const [row] = await query<{ id: number }>(
+        "SELECT id FROM leads WHERE kind = ? AND data LIKE ? AND created_at > (UTC_TIMESTAMP() - INTERVAL 1 DAY) ORDER BY id DESC LIMIT 1",
+        [lead.kind, `%"sessionId":${JSON.stringify(lead.sessionId)}%`],
+      );
+      if (row) {
+        await query(
+          "UPDATE leads SET name = IF(? = '', name, ?), email = IF(? = '', email, ?), phone = IF(? = '', phone, ?), data = ? WHERE id = ?",
+          [lead.name ?? '', lead.name ?? '', lead.email ?? '', lead.email ?? '', lead.phone ?? '', lead.phone ?? '', JSON.stringify(lead.data), row.id],
+        );
+        return true;
+      }
+    }
     await query('INSERT INTO leads (kind, name, email, phone, page, data) VALUES (?, ?, ?, ?, ?, ?)', [
       lead.kind, lead.name ?? '', lead.email ?? '', lead.phone ?? '', (lead.page ?? '').slice(0, 500), JSON.stringify(lead.data),
     ]);

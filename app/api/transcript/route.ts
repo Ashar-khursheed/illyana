@@ -4,7 +4,7 @@ import { notifyTeam, saveLead } from '@/lib/mail';
 export const runtime = 'nodejs';
 
 type Line = { from: 'bot' | 'user'; text: string; at: number };
-type Payload = { messages: Line[]; visitor?: { name?: string; email?: string }; page?: string; reason?: string; sessionId?: string };
+type Payload = { messages: Line[]; visitor?: { name?: string; email?: string; phone?: string }; page?: string; reason?: string; sessionId?: string };
 
 const MAX_MESSAGES = 200;
 const MAX_TEXT = 2000;
@@ -34,7 +34,7 @@ function parse(raw: unknown): Payload | null {
   const v = (p.visitor ?? {}) as Record<string, unknown>;
   return {
     messages,
-    visitor: { name: clean(v.name, 80), email: clean(v.email, 120) },
+    visitor: { name: clean(v.name, 80), email: clean(v.email, 120), phone: clean(v.phone, 40) },
     page: clean(p.page, 300),
     reason: clean(p.reason, 40),
     sessionId: clean(p.sessionId, 64),
@@ -43,7 +43,9 @@ function parse(raw: unknown): Payload | null {
 
 function render(p: Payload) {
   const time = (t: number) => new Date(t).toUTCString().replace(' GMT', ' UTC');
-  const who = p.visitor?.name || p.visitor?.email ? `${p.visitor?.name || 'Visitor'}${p.visitor?.email ? ` <${p.visitor.email}>` : ''}` : 'Anonymous visitor';
+  const who = p.visitor?.name || p.visitor?.email || p.visitor?.phone
+    ? `${p.visitor?.name || 'Visitor'}${p.visitor?.email ? ` <${p.visitor.email}>` : ''}${p.visitor?.phone ? ` · ${p.visitor.phone}` : ''}`
+    : 'Anonymous visitor';
   const text = [
     `New website chat — ${who}`,
     `Ended: ${p.reason || 'chat ended'} · Page: ${p.page || '-'} · Session: ${p.sessionId || '-'}`,
@@ -76,8 +78,10 @@ export async function POST(req: Request) {
 
   const { text, html, who } = render(payload);
   // Every chat is kept in Admin → Leads.
+  // One lead per chat: a later send from the same session updates that lead instead of adding another.
   const saved = await saveLead({
-    kind: 'chat', name: payload.visitor?.name, email: payload.visitor?.email, page: payload.page,
+    kind: 'chat', name: payload.visitor?.name, email: payload.visitor?.email, phone: payload.visitor?.phone, page: payload.page,
+    sessionId: payload.sessionId,
     data: { reason: payload.reason, sessionId: payload.sessionId, messages: payload.messages },
   });
 

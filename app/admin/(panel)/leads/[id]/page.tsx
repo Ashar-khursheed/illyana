@@ -2,6 +2,7 @@ import { notFound } from 'next/navigation';
 import { ConfirmButton, PageHead } from '@/components/admin/ui';
 import { parseJson, query } from '@/lib/db';
 import { deleteLead, setLeadStatus } from '../../../actions';
+import { pkDateTime, pkTime } from '@/lib/time';
 
 export const metadata = { title: 'Lead' };
 
@@ -19,7 +20,7 @@ export default async function LeadPage({ params }: { params: Promise<{ id: strin
 
   return (
     <>
-      <PageHead title={l.name || 'Anonymous visitor'} lede={`${l.kind === 'chat' ? 'Chat' : l.kind === 'audit' ? 'Free audit request' : 'Contact form'} · ${new Date(l.created_at).toLocaleString('en-GB')}`}>
+      <PageHead title={l.name || 'Anonymous visitor'} lede={`${l.kind === 'chat' ? 'Chat' : l.kind === 'audit' ? 'Free audit request' : 'Contact form'} · ${pkDateTime(l.created_at)} (PKT)`}>
         <a href="/admin/leads" className="ad-btn ad-btn--ghost">← All leads</a>
         {l.email && <a href={`mailto:${l.email}`} className="ad-btn">Reply by email</a>}
         {l.phone && <a href={wa(l.phone)} target="_blank" rel="noopener noreferrer" className="ad-btn">WhatsApp</a>}
@@ -32,7 +33,7 @@ export default async function LeadPage({ params }: { params: Promise<{ id: strin
               {(chat.messages ?? []).map((m, i) => (
                 <div key={i} className={`ad-chat__msg ad-chat__msg--${m.from}`}>
                   <p>{m.text.replace(/\*\*/g, '')}</p>
-                  <time>{new Date(m.at).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' })}</time>
+                  <time>{pkTime(m.at)}</time>
                 </div>
               ))}
               {chat.reason && <p className="ad-muted">Ended: {chat.reason}</p>}

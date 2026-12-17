@@ -2,12 +2,12 @@ import { notFound } from 'next/navigation';
 import { ConfirmButton, MarkdownField, PageHead, SnippetFields } from '@/components/admin/ui';
 import { query } from '@/lib/db';
 import { deletePost, savePost } from '../../../actions';
+import { pkInputValue } from '@/lib/time';
 
 export const metadata = { title: 'Edit post' };
 
 type Post = { id: number; slug: string; title: string; excerpt: string; body: string; cover_url: string; author: string; tags: string; status: string; published_at: Date | null; seo_title: string; seo_description: string | null };
 
-const toLocal = (d: Date | null) => (d ? new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 16) : '');
 
 export default async function EditPost({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
@@ -36,7 +36,7 @@ export default async function EditPost({ params }: { params: Promise<{ id: strin
             <label className="ad-field"><span>Status</span>
               <select name="status" defaultValue={p?.status ?? 'draft'}><option value="draft">Draft</option><option value="published">Published</option></select>
             </label>
-            <label className="ad-field"><span>Publish date</span><input type="datetime-local" name="published_at" defaultValue={toLocal(p?.published_at ?? null)} /><small>Future date = scheduled.</small></label>
+            <label className="ad-field"><span>Publish date</span><input type="datetime-local" name="published_at" defaultValue={pkInputValue(p?.published_at ?? null)} /><small>Pakistan time. Future date = scheduled.</small></label>
             <label className="ad-field"><span>Author</span><input name="author" defaultValue={p?.author ?? 'ilyana Digital'} /></label>
             <label className="ad-field"><span>Cover image URL</span><input name="cover_url" type="url" defaultValue={p?.cover_url ?? ''} /></label>
             <button className="ad-btn ad-btn--wide">Save post</button>

@@ -4,6 +4,7 @@ import { getPublishedPosts } from '@/lib/data';
 import { readingMinutes } from '@/lib/markdown';
 import { pageMetadata } from '@/lib/seo';
 import { site } from '@/lib/site';
+import { pkDate } from '@/lib/time';
 
 export const revalidate = 600;
 
@@ -14,7 +15,7 @@ export function generateMetadata(): Promise<Metadata> {
   });
 }
 
-const fmt = (d: string | null) => (d ? new Date(d).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }) : '');
+const fmt = (d: string | null) => pkDate(d);
 
 export default async function BlogPage() {
   const posts = await getPublishedPosts();

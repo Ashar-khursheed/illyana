@@ -17,7 +17,11 @@ export function getPool() {
       connectionLimit: 5,
       charset: 'utf8mb4',
       ssl: process.env.DATABASE_SSL === 'true' ? { rejectUnauthorized: true } : undefined,
+      // Store and read times as UTC; the admin shows them in Pakistan time (lib/time.ts).
+      timezone: 'Z',
     });
+    // CURRENT_TIMESTAMP defaults follow the session time zone, so pin it to UTC too.
+    pool.on('connection', conn => { conn.query("SET time_zone = '+00:00'"); });
   }
   return pool;
 }

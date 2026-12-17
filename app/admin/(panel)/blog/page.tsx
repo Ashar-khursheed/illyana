@@ -1,5 +1,6 @@
 import { PageHead } from '@/components/admin/ui';
 import { query } from '@/lib/db';
+import { pkDate } from '@/lib/time';
 
 export const metadata = { title: 'Blog' };
 
@@ -29,7 +30,7 @@ export default async function BlogAdmin({ searchParams }: Props) {
                 <td><a className="ad-strong" href={`/admin/blog/${r.id}`}>{r.title}</a><small className="ad-muted ad-mono">/blog/{r.slug}</small></td>
                 <td><span className={`ad-pill ${r.status === 'published' ? 'is-ok' : 'is-off'}`}>{r.status === 'published' ? 'Published' : 'Draft'}</span></td>
                 <td className="ad-muted">{r.tags}</td>
-                <td className="ad-muted">{new Date(r.published_at ?? r.updated_at).toLocaleDateString('en-GB')}</td>
+                <td className="ad-muted">{pkDate(r.published_at ?? r.updated_at)}</td>
                 <td className="ad-row-actions"><a href={`/admin/blog/${r.id}`}>Edit</a>{r.status === 'published' && <a href={`/blog/${r.slug}`} target="_blank" rel="noopener noreferrer">View ↗</a>}</td>
               </tr>
             ))}

@@ -1,6 +1,7 @@
 import { PageHead } from '@/components/admin/ui';
 import { groups } from '@/lib/catalog';
 import { parseJson, query } from '@/lib/db';
+import { pkDate } from '@/lib/time';
 
 export const metadata = { title: 'Services' };
 
@@ -28,7 +29,7 @@ export default async function ServicesAdmin() {
                       <td><a className="ad-strong" href={`/admin/services/${r.slug}`}>{d.nav || r.slug}</a><small className="ad-muted">{d.short}</small></td>
                       <td className="ad-mono">/{r.slug}</td>
                       <td><span className={`ad-pill ${r.published ? 'is-ok' : 'is-off'}`}>{r.published ? 'Live' : 'Hidden'}</span></td>
-                      <td className="ad-muted">{new Date(r.updated_at).toLocaleDateString('en-GB')}</td>
+                      <td className="ad-muted">{pkDate(r.updated_at)}</td>
                       <td className="ad-row-actions"><a href={`/admin/services/${r.slug}`}>Edit</a><a href={`/${r.slug}`} target="_blank" rel="noopener noreferrer">View ↗</a></td>
                     </tr>
                   );

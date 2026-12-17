@@ -1,5 +1,6 @@
 import { PageHead } from '@/components/admin/ui';
 import { query } from '@/lib/db';
+import { pkDate } from '@/lib/time';
 
 export const metadata = { title: 'Legal pages' };
 
@@ -19,7 +20,7 @@ export default async function LegalAdmin() {
                 <td><a className="ad-strong" href={`/admin/legal/${r.slug}`}>{r.title}</a></td>
                 <td className="ad-mono">/{r.slug}</td>
                 <td><span className={`ad-pill ${r.published ? 'is-ok' : 'is-off'}`}>{r.published ? 'Live' : 'Hidden'}</span></td>
-                <td className="ad-muted">{new Date(r.updated_at).toLocaleDateString('en-GB')}</td>
+                <td className="ad-muted">{pkDate(r.updated_at)}</td>
                 <td className="ad-row-actions"><a href={`/admin/legal/${r.slug}`}>Edit</a><a href={`/${r.slug}`} target="_blank" rel="noopener noreferrer">View ↗</a></td>
               </tr>
             ))}

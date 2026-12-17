@@ -1,4 +1,5 @@
 import { query } from '@/lib/db';
+import { pkDateTime } from '@/lib/time';
 
 export const metadata = { title: 'Dashboard' };
 
@@ -30,7 +31,7 @@ export default async function Dashboard() {
           <table className="ad-table">
             <thead><tr><th>Type</th><th>Name</th><th>Email</th><th>Date</th></tr></thead>
             <tbody>{recent.map(l => (
-              <tr key={l.id}><td>{l.kind}</td><td><a href={`/admin/leads/${l.id}`}>{l.name || '—'}</a></td><td>{l.email || '—'}</td><td>{new Date(l.created_at).toLocaleString('en-GB')}</td></tr>
+              <tr key={l.id}><td>{l.kind}</td><td><a href={`/admin/leads/${l.id}`}>{l.name || '—'}</a></td><td>{l.email || '—'}</td><td>{pkDateTime(l.created_at)}</td></tr>
             ))}</tbody>
           </table>
         )}

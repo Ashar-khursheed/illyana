@@ -5,6 +5,7 @@ import { currentAdmin } from '@/lib/auth';
 import { getSettings } from '@/lib/data';
 import { query } from '@/lib/db';
 import { addAdmin, changePassword, loadBuiltInAction, removeAdmin, saveSettingBlob } from '../../actions';
+import { pkDateTime } from '@/lib/time';
 
 export const metadata = { title: 'Settings' };
 
@@ -40,7 +41,7 @@ export default async function SettingsAdmin() {
               {admins.map(a => (
                 <tr key={a.id}>
                   <td><b>{a.name}</b><small className="ad-muted">{a.email}</small></td>
-                  <td className="ad-muted">{a.last_login ? `Last login ${new Date(a.last_login).toLocaleDateString('en-GB')}` : 'Never logged in'}</td>
+                  <td className="ad-muted">{a.last_login ? `Last login ${pkDateTime(a.last_login)}` : 'Never logged in'}</td>
                   <td>{a.id !== me?.id && (
                     <form action={removeAdmin}><input type="hidden" name="id" value={a.id} /><ConfirmButton className="ad-btn ad-btn--ghost ad-btn--sm">Remove</ConfirmButton></form>
                   )}</td>

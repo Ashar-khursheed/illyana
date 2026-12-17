@@ -6,6 +6,7 @@ import { endSession, hashPassword, requireAdmin, startSession, verifyPassword } 
 import { query } from '@/lib/db';
 import { installDatabase, isInstalled, loadBuiltInContent } from '@/lib/seed';
 import { slugify } from '@/lib/markdown';
+import { pkInputToUtc } from '@/lib/time';
 
 /** Every admin write goes through here: check the session, write, then refresh the public site. */
 
@@ -132,8 +133,8 @@ export async function savePost(f: FormData) {
   const slug = slugify(str(f, 'slug', 190) || title);
   if (!title || !slug) throw new Error('Title is required');
   const status = str(f, 'status', 20) === 'published' ? 'published' : 'draft';
-  // <input type=datetime-local> sends 2026-12-15T10:30; MySQL wants a space instead of the T.
-  const publishedAt = str(f, 'published_at', 30).replace('T', ' ') || null;
+  // <input type=datetime-local> sends Pakistan time (2026-12-15T10:30); the database stores UTC.
+  const publishedAt = pkInputToUtc(str(f, 'published_at', 30));
   const values = [slug, title, str(f, 'excerpt', 1000), str(f, 'body', 1_000_000), str(f, 'cover_url', 500), str(f, 'author', 120) || 'ilyana Digital',
     str(f, 'tags', 255), status, status === 'published' ? publishedAt ?? new Date().toISOString().slice(0, 19).replace('T', ' ') : publishedAt,
     str(f, 'seo_title', 255), str(f, 'seo_description', 1000)];

@@ -5,6 +5,7 @@ import { getPost, getPublishedPosts } from '@/lib/data';
 import { headings, readingMinutes, renderMarkdown, withHeadingIds } from '@/lib/markdown';
 import { pageMetadata } from '@/lib/seo';
 import { site } from '@/lib/site';
+import { pkDate } from '@/lib/time';
 
 type Props = { params: Promise<{ slug: string }> };
 
@@ -22,7 +23,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return { ...meta, openGraph: { ...meta.openGraph, type: 'article', publishedTime: p.publishedAt ?? undefined, modifiedTime: p.updatedAt, tags: p.tags } };
 }
 
-const fmt = (d: string | null) => (d ? new Date(d).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' }) : '');
+const fmt = (d: string | null) => pkDate(d, 'long');
 
 export default async function PostPage({ params }: Props) {
   const p = await getPost((await params).slug);

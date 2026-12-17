@@ -1,5 +1,6 @@
 import { PageHead } from '@/components/admin/ui';
 import { query } from '@/lib/db';
+import { pkDateTime } from '@/lib/time';
 
 export const metadata = { title: 'Leads' };
 
@@ -37,7 +38,7 @@ export default async function LeadsAdmin({ searchParams }: Props) {
                 <td>{r.kind}</td>
                 <td><span className={`ad-pill ad-pill--${r.status}`}>{r.status}</span></td>
                 <td className="ad-muted ad-mono ad-truncate">{r.page.replace(/^https?:\/\/[^/]+/, '')}</td>
-                <td className="ad-muted">{new Date(r.created_at).toLocaleString('en-GB', { dateStyle: 'medium', timeStyle: 'short' })}</td>
+                <td className="ad-muted">{pkDateTime(r.created_at)}</td>
               </tr>
             ))}
             {rows.length === 0 && <tr><td colSpan={5} className="ad-muted">No leads match these filters.</td></tr>}

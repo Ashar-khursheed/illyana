@@ -83,8 +83,14 @@ export const priceText = (c: CatalogItem, region: Region) => {
   return m.suffix ? `${m.label}${m.suffix.startsWith('/') ? '' : ' '}${m.suffix}` : m.label;
 };
 
+/** Price text without its own "From", for sentences and labels that already say "from" / "starts at". */
+export const bareFrom = (text: string) => text.replace(/^from\s+/i, '');
+
+/** "a, b (up to $1,000), c" → bullets. Commas inside numbers such as 1,000 do not split. */
+export const includesList = (text: string) => text.split(/,(?!\d{3}(?!\d))\s*/).map(x => x.trim()).filter(Boolean);
+
 /** Both currencies in one sentence, for text read by search engines and answer engines. */
 export const bothPrices = (id: string) => {
   const c = item(id);
-  return `${priceText(c, 'global')} (${priceText(c, 'pk')} in Pakistan)`;
+  return `${bareFrom(priceText(c, 'global'))} (${bareFrom(priceText(c, 'pk'))} in Pakistan)`;
 };

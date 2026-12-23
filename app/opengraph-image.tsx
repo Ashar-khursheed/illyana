@@ -33,7 +33,7 @@ export default function OpenGraphImage() {
 
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', borderTop: '2px solid #DEDCD4', paddingTop: 28, fontSize: 26, color: '#6B6B68' }}>
           <span>Web · Mobile apps · AI · Brand · Growth</span>
-          <span style={{ display: 'flex', padding: '12px 26px', borderRadius: 99, background: ACCENT, color: '#fff', fontWeight: 700 }}>Fixed price · 100% code ownership</span>
+          <span style={{ display: 'flex', padding: '12px 26px', borderRadius: 99, background: ACCENT, color: '#fff', fontWeight: 700 }}>Fixed price · Clear terms</span>
         </div>
       </div>
     ),

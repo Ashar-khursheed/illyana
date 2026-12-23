@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import { Price, RegionSwitch } from '@/components/Region';
 import { PageHero, PageShell } from '@/components/site/PageShell';
-import { groups } from '@/lib/catalog';
+import { groups, includesList } from '@/lib/catalog';
 import { getCatalog, getServices } from '@/lib/data';
 import { pageMetadata } from '@/lib/seo';
 import { site } from '@/lib/site';
@@ -57,7 +57,7 @@ export default async function PricingPage() {
                   <h3>{c.name}</h3>
                   <b className="pr-card__price"><Price id={c.id} /></b>
                   <p className="pr-card__time mono">{c.timeline}</p>
-                  <ul>{c.includes.split(/,\s*/).map(x => <li key={x}>{x}</li>)}</ul>
+                  <ul>{includesList(c.includes).map(x => <li key={x}>{x}</li>)}</ul>
                   <div className="pr-card__cta">
                     <a href="/free-store-audit" className="btn btn--small">Get a quote</a>
                     {page && <a href={`/${page}`} className="pr-card__more">Details →</a>}

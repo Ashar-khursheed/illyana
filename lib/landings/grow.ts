@@ -5,7 +5,7 @@ const RAMP = {
   ramp: { when: 'Months 1–3', title: 'Growth ramp', body: 'Tracking, campaigns and content built and optimised every week.' },
   weekly: { when: 'Every week', title: 'Report & next actions', body: 'Results, spend and what we change next — in plain language.' },
   monthly: { when: 'Every month', title: 'Strategy review', body: 'What worked, what we cut, and the plan for next month.' },
-  after: { when: 'Month 4 onwards', title: 'Month-to-month', body: 'Scale what works. Cancel any time with 30 days notice.' },
+  after: { when: 'Month 4 onwards', title: 'Month-to-month', body: 'Scale what works, or cancel with 30 days’ written notice.' },
 };
 
 export const grow: Landing[] = [
@@ -22,7 +22,7 @@ export const grow: Landing[] = [
     h1: 'Marketing that pays for itself',
     h1Accent: '— and proves it every week.',
     sub: 'SEO, paid ads, social and conversion optimisation run as one system, tracked to leads and revenue — not likes. Accounts stay in your name, always.',
-    proof: ['Weekly reports', 'Accounts in your name', 'Month-to-month, no lock-in'],
+    proof: ['Weekly reports', 'Accounts in your name', 'Month-to-month after the first three months'],
     scene: { kicker: 'Your live growth dashboard', title: 'Every channel. Every lead.', accent: 'One screen.', sub: 'This is how your results look every week — leads up, cost per lead down, all in accounts you own.' },
     pains: [
       { title: 'You pay for clicks, not customers', body: 'Ads running without proper tracking, landing pages or follow-up burn budget on traffic that never converts.' },
@@ -50,11 +50,11 @@ export const grow: Landing[] = [
     ],
     stay: {
       headline: '90 days to build it. Then you stay because it works.',
-      body: 'Marketing needs time to learn, so we work to a 90-day growth plan. The contract itself is month-to-month with no lock-in: cancel with 30 days’ notice.',
+      body: 'Marketing needs time to learn, so we work to a 90-day growth plan. That matches the initial three-month commitment; after it, services are month-to-month with 30 days’ written notice to cancel.',
       timeline: [RAMP.ramp, RAMP.weekly, RAMP.monthly, RAMP.after],
     },
     compare: [
-      { them: '12-month lock-in contracts', us: 'Month-to-month, no lock-in' },
+      { them: '12-month lock-in contracts', us: 'Three-month start, then month-to-month' },
       { them: 'Reports on impressions and likes', us: 'Reports on cost per lead and revenue' },
       { them: 'Agency owns your ad accounts', us: 'Everything runs in accounts you own' },
       { them: 'Separate SEO, ads and social vendors', us: 'One team, one strategy, one report' },
@@ -69,7 +69,7 @@ export const grow: Landing[] = [
     faqs: [
       { q: 'How much does digital marketing cost?', a: `Google Ads management starts at ${bothPrices('google-ads')}, performance marketing at ${bothPrices('performance')} and 360 Growth at ${bothPrices('growth-360')}. Ad spend is separate.` },
       { q: 'How soon will I see results?', a: 'Paid ads usually bring first leads within weeks of launch. SEO compounds over 3–6 months. That is why we combine both in the first 90 days.' },
-      { q: 'Do I have to sign a long contract?', a: 'No. It is month-to-month with no lock-in; cancel with 30 days’ notice. Campaigns need about 90 days to learn, so we plan for that.' },
+      { q: 'Do I have to sign a long contract?', a: 'No long contract. There is an initial three-month commitment, then it’s month-to-month: cancel with 30 days’ written notice. Campaigns need about 90 days to learn, so we plan for that.' },
       { q: 'Who owns the ad accounts and data?', a: 'You do. Ad accounts, pixels and analytics are created in your business name; we work through partner access.' },
       { q: 'Do you guarantee results?', a: 'No. We do not guarantee rankings, leads or ROAS because results depend on your market, budget and product. We guarantee the work and honest reporting.' },
     ],
@@ -130,7 +130,7 @@ export const grow: Landing[] = [
       { them: 'Reports clicks and reach', us: 'Reports revenue, ROAS and repeat customers' },
       { them: 'Generic campaigns', us: 'Campaigns built around your products and margins' },
       { them: 'Plans month by month', us: 'Seasonal sales calendar' },
-      { them: 'Long lock-in contracts', us: 'Month-to-month, no lock-in' },
+      { them: 'Long lock-in contracts', us: 'Three-month start, then month-to-month' },
     ],
     packages: [
       { id: 'seo-ecom', for: 'Product and collection SEO that compounds' },
@@ -143,7 +143,7 @@ export const grow: Landing[] = [
       { q: 'Do you work with Shopify stores?', a: 'Yes — Shopify, WooCommerce and custom stores. If your store needs fixing first, we can rebuild it too.' },
       { q: 'How quickly can sales increase?', a: 'Abandoned-cart flows and retargeting usually recover revenue within the first weeks. Ads and SEO compound over the first 90 days.' },
       { q: 'Do you handle email and WhatsApp marketing?', a: 'Yes. We build and run welcome, abandoned-cart, post-purchase and win-back flows plus campaign messages.' },
-      { q: 'Is there a minimum contract?', a: 'No. It is month-to-month, no lock-in; cancel with 30 days’ notice.' },
+      { q: 'Is there a minimum contract?', a: 'Yes. There is an initial three-month commitment, then it’s month-to-month: cancel with 30 days’ written notice.' },
     ],
     cta: { title: 'Find the revenue your store is missing.', sub: 'Get a free store audit — we show you where sales are leaking, in writing.' },
   },
@@ -189,7 +189,7 @@ export const grow: Landing[] = [
     ],
     stay: {
       headline: 'SEO compounds — so we plan in quarters.',
-      body: 'Rankings take time to build. Monthly SEO is month-to-month with no lock-in, and continues as long as it keeps paying off.',
+      body: 'Rankings take time to build. Monthly SEO starts with an initial three-month commitment, then continues month-to-month as long as it keeps paying off.',
       timeline: [RAMP.ramp, { when: 'Every month', title: 'Ranking report', body: 'Rankings, traffic and leads with next month’s plan.' }, { when: 'Every quarter', title: 'Strategy refresh', body: 'New keyword targets based on what is working.' }, RAMP.after],
     },
     compare: [
@@ -254,7 +254,7 @@ export const grow: Landing[] = [
       { metric: 'Click-through rate', why: 'How compelling your ads are.' },
       { metric: 'Wasted spend', why: 'Budget on searches that never convert — cut weekly.' },
     ],
-    stay: { headline: 'We optimise every week, not every quarter.', body: 'Google Ads rewards constant attention. Management is month-to-month, with no lock-in.', timeline: [RAMP.ramp, RAMP.weekly, RAMP.monthly, RAMP.after] },
+    stay: { headline: 'We optimise every week, not every quarter.', body: 'Google Ads rewards constant attention. Management starts with an initial three-month commitment, then runs month-to-month.', timeline: [RAMP.ramp, RAMP.weekly, RAMP.monthly, RAMP.after] },
     compare: [
       { them: 'Broad match and hope', us: 'Intent-based structure and negatives' },
       { them: 'No conversion tracking', us: 'Enhanced Conversions from day one' },
@@ -273,7 +273,7 @@ export const grow: Landing[] = [
       { q: 'What budget should I spend on Google Ads?', a: 'It depends on your market and goals. We recommend a starting budget in your free strategy call based on keyword costs.' },
       { q: 'Do you run Shopping and Performance Max?', a: 'Yes — Search, Shopping and Performance Max, with Merchant Center feed setup for stores.' },
       { q: 'Who owns the Google Ads account?', a: 'You do. We work through manager (MCC) access and hand everything over if we part ways.' },
-      { q: 'Is there a contract?', a: 'No lock-in. Monthly management is month-to-month with 30 days’ notice.' },
+      { q: 'Is there a contract?', a: 'Yes. There is an initial three-month commitment, then it’s month-to-month: cancel with 30 days’ written notice.' },
     ],
     cta: { title: 'Stop paying for the wrong clicks.', sub: 'Get a free Google Ads account review with the quickest wins.' },
   },
@@ -317,7 +317,7 @@ export const grow: Landing[] = [
       { metric: 'DMs and enquiries', why: 'Conversations that can become sales.' },
       { metric: 'Cost per result (ads)', why: 'Efficiency of boosted content.' },
     ],
-    stay: { headline: 'Consistent every month.', body: 'Social grows with consistency. Plans are month-to-month, with no lock-in.', timeline: [RAMP.ramp, { when: 'Every month', title: 'New calendar', body: 'Fresh themes, offers and content for approval.' }, { when: 'Every month', title: 'Report', body: 'What performed best and what we post next.' }, RAMP.after] },
+    stay: { headline: 'Consistent every month.', body: 'Social grows with consistency. Plans start with an initial three-month commitment, then run month-to-month.', timeline: [RAMP.ramp, { when: 'Every month', title: 'New calendar', body: 'Fresh themes, offers and content for approval.' }, { when: 'Every month', title: 'Report', body: 'What performed best and what we post next.' }, RAMP.after] },
     compare: [
       { them: 'Generic stock posts', us: 'On-brand designs around your products' },
       { them: 'Posting without a plan', us: 'Monthly calendar approved by you' },
@@ -380,7 +380,7 @@ export const grow: Landing[] = [
       { metric: 'Hook rate', why: 'Viewers past the first 3 seconds.' },
       { metric: 'Brand consistency', why: 'Every asset on-brand.' },
     ],
-    stay: { headline: 'Fresh creative, every single month.', body: 'Creative is never “done”. We produce, test and improve monthly, month-to-month with no lock-in.', timeline: [RAMP.ramp, RAMP.weekly, RAMP.monthly, RAMP.after] },
+    stay: { headline: 'Fresh creative, every single month.', body: 'Creative is never “done”. We produce, test and improve every month: an initial three-month commitment, then month-to-month.', timeline: [RAMP.ramp, RAMP.weekly, RAMP.monthly, RAMP.after] },
     compare: [
       { them: 'One-off designs', us: 'A monthly creative pipeline' },
       { them: 'Design without data', us: 'Creative tested against ad results' },

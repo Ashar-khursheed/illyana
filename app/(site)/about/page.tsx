@@ -18,7 +18,7 @@ export function generateMetadata(): Promise<Metadata> {
 const BELIEFS = [
   { title: 'Clear prices before work starts', body: 'Every project starts with a written scope and a fixed price. No hourly meter in the background.' },
   { title: 'Daily and weekly updates', body: 'You see progress as it happens, not a monthly surprise.' },
-  { title: 'You own everything we build', body: 'Stores, code, content, accounts and data stay in your name.' },
+  { title: 'You own your custom work', body: 'Stores, accounts and data stay in your name. Your custom designs, code and content belong to you once fully paid.' },
   { title: 'Numbers over opinions', body: 'We decide with data from your store, Google and Meta, and report it straight.' },
 ];
 

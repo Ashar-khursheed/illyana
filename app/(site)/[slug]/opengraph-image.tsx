@@ -1,6 +1,6 @@
 import { ImageResponse } from 'next/og';
 import { getCatalog, getService, getServices } from '@/lib/data';
-import { priceText } from '@/lib/catalog';
+import { bareFrom, priceText } from '@/lib/catalog';
 import { site } from '@/lib/site';
 
 export const alt = `${site.name} landing page`;
@@ -18,7 +18,7 @@ const ACCENT = '#0E7C5A';
 export default async function Image({ params }: { params: Promise<{ slug: string }> }) {
   const l = (await getService((await params).slug))!;
   const first = (await getCatalog()).find(c => c.id === l.packages[0]?.id);
-  const from = first ? `From ${priceText(first, 'global')}` : 'Fixed-price proposals';
+  const from = first ? /^free\b/i.test(first.usd.label) ? priceText(first, 'global') : `From ${bareFrom(priceText(first, 'global'))}` : 'Fixed-price proposals';
   const k = 0.8;
   return new ImageResponse(
     (

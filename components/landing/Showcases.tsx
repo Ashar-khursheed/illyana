@@ -4,7 +4,7 @@ import { ReactNode, RefObject, useEffect, useRef } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import type { Landing, Variant } from '@/lib/landing-types';
-import { Price } from '../Region';
+import { PriceFrom } from '../Region';
 
 type SceneCopy = Landing['scene'];
 
@@ -127,7 +127,7 @@ function AppStats() {
    HERO VISUALS (looping, no scroll needed)
    ===================================================================== */
 export function HeroVisual({ variant, fromId }: { variant: Variant; fromId?: string }) {
-  const price = fromId ? <div className="hv-price">From <b><Price id={fromId} /></b></div> : null;
+  const price = fromId ? <div className="hv-price"><PriceFrom id={fromId} strong /></div> : null;
   switch (variant) {
     case 'website':
       return (

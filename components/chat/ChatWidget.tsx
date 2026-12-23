@@ -3,7 +3,7 @@
 import { FormEvent, Fragment, KeyboardEvent, ReactNode, useCallback, useEffect, useRef, useState } from 'react';
 import { BOT_NAME, ESTIMATOR_IDS, estimate, estimatorAddons } from '@/lib/knowledge';
 import { BotContext, BotReply, Card, CHIPS, reply, SERVICE_PAGE, WELCOME } from '@/lib/bot';
-import { groups, money, priceText } from '@/lib/catalog';
+import { bareFrom, groups, money, priceText } from '@/lib/catalog';
 import { pillars, stats, steps } from '@/lib/content';
 import { useRegion } from '../Region';
 import { Mascot } from './Mascot';
@@ -88,7 +88,7 @@ function ServicesCard({ onPick }: { onPick: (label: string) => void }) {
           <button key={g.id} className="ila-tile" onClick={() => onPick(GROUP_QUESTION[g.id])} style={{ animationDelay: `${i * 50}ms` }}>
             <span>{g.name}</span>
             <small>{g.tagline}</small>
-            {cheapest && <em>from {money(cheapest, region).label}</em>}
+            {cheapest && <em>from {bareFrom(money(cheapest, region).label)}</em>}
           </button>
         );
       })}

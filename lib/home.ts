@@ -9,7 +9,7 @@ export const defaultHome = {
     lines: ['Your 360°', 'e-commerce', ''],
     accent: 'partner.',
     lede: 'We build your store, grow your sales and run your day-to-day operations, with AI doing the heavy lifting. If your business has a problem, we can build the tool, store, software or automation that solves it. One accountable team, worldwide.',
-    trust: '9+ years in e-commerce · Stores built and run in the UK, US, UAE, Saudi, Qatar and PK · Fixed price, no lock-in',
+    trust: '9+ years in e-commerce · Stores built and run in the UK, US, UAE, Saudi, Qatar and PK · Fixed price, clear terms',
   },
   /** Client names shown above the platforms strip (swap for logos once each client approves). */
   clients: ['Chase Department Stores', 'NFM Jackets', 'Horeca Store', 'The Mothercare PK', 'Swiss Miss PK'],

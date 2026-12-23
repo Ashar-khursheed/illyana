@@ -1,7 +1,7 @@
 'use client';
 
 import { createContext, ReactNode, useCallback, useContext, useEffect, useMemo, useState } from 'react';
-import { CatalogItem, money, priceText, Region } from '@/lib/catalog';
+import { bareFrom, CatalogItem, money, priceText, Region } from '@/lib/catalog';
 
 const STORE_KEY = 'ilyana-region';
 type Ctx = { region: Region; setRegion: (r: Region) => void; catalog: CatalogItem[] };
@@ -58,15 +58,24 @@ export function RegionSwitch({ className = '' }: { className?: string }) {
   );
 }
 
+/** "from PKR 45,000": says "from" exactly once, and just "Free" for free items. */
+export function PriceFrom({ id, word = 'From', showSuffix = true, strong = false }: { id: string; word?: string; showSuffix?: boolean; strong?: boolean }) {
+  const { region } = useRegion();
+  const c = useItem(id);
+  if (!c) return null;
+  const price = <Price id={id} showSuffix={showSuffix} bare />;
+  return <>{/^free\b/i.test(money(c, region).label) ? '' : `${word} `}{strong ? <b>{price}</b> : price}</>;
+}
+
 /** A catalog price in the visitor's region, e.g. "PKR 95,000" + small "/month". */
-export function Price({ id, showSuffix = true, className = '' }: { id: string; showSuffix?: boolean; className?: string }) {
+export function Price({ id, showSuffix = true, bare = false, className = '' }: { id: string; showSuffix?: boolean; bare?: boolean; className?: string }) {
   const { region } = useRegion();
   const c = useItem(id);
   if (!c) return null;
   const m = money(c, region);
   return (
     <span className={`price ${className}`}>
-      {m.label}{showSuffix && m.suffix && <small>{m.suffix.startsWith('/') ? m.suffix : ` ${m.suffix}`}</small>}
+      {bare ? bareFrom(m.label) : m.label}{showSuffix && m.suffix && <small>{m.suffix.startsWith('/') ? m.suffix : ` ${m.suffix}`}</small>}
     </span>
   );
 }

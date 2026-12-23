@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { LogoMark } from '../Logo';
-import { Price, RegionSwitch } from '../Region';
+import { PriceFrom, RegionSwitch } from '../Region';
 
 export type MenuGroup = { id: string; name: string; tagline: string; href?: string; items: { slug: string; nav: string; short: string; fromId?: string }[] };
 
@@ -90,7 +90,7 @@ export function MegaNav({ menu, path = '', whatsapp }: { menu: MenuGroup[]; path
                       <a href={`/${s.slug}`} tabIndex={mega ? 0 : -1} onClick={() => setMega(false)}>
                         <span className="mega__name">{s.nav}</span>
                         <span className="mega__short">{s.short}</span>
-                        {s.fromId && <span className="mega__from">from <Price id={s.fromId} showSuffix={false} /></span>}
+                        {s.fromId && <span className="mega__from"><PriceFrom id={s.fromId} word="from" showSuffix={false} /></span>}
                       </a>
                     </li>
                   ))}

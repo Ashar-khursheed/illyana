@@ -5,7 +5,7 @@ import { Landing, steps } from '../landing-types';
  * built-in service page; anything not listed here (KPIs, commitment timeline, comparison table,
  * packages, animated scene) stays as it was. Price FAQs from the base page are kept after these FAQs.
  */
-const MARKETING_PROMISES = ['You own your ad accounts and data', 'Weekly report', 'Month-to-month, no lock-in (cancel with 30 days’ notice)'];
+const MARKETING_PROMISES = ['You own your ad accounts and data', 'Weekly report', 'Three-month start, then month-to-month (30 days’ written notice)'];
 
 export const copy: Record<string, Partial<Landing>> = {
   'website-development-company': {
@@ -34,7 +34,7 @@ export const copy: Record<string, Partial<Landing>> = {
     h1: 'Shopify stores built to sell',
     h1Accent: 'from day one.',
     sub: 'We plan, design and launch your Shopify store, with your products, payments, shipping and tracking ready on launch day. Then we can run and grow it for you.',
-    proof: ['Shopify Partner', '9+ years running online stores', 'Stores built and run in the UK, US and Middle East', 'You own your store and every file'],
+    proof: ['Shopify Partner', '9+ years running online stores', 'Stores built and run in the UK, US and Middle East', 'Your store stays in your name'],
     deliverables: [
       'Store setup: plan, domain, settings, taxes, shipping zones and policies',
       'Theme setup and customisation, or a fully custom design',
@@ -91,7 +91,7 @@ export const copy: Record<string, Partial<Landing>> = {
       { q: 'How long does SEO take?', a: 'Most sites see early movement in 2–3 months and stronger results in 4–6 months.' },
       { q: 'Do you guarantee first position on Google?', a: 'No honest SEO company can. We guarantee the work, the reporting and clear progress.' },
       { q: 'Do you do SEO for Shopify stores?', a: 'Yes, Shopify SEO is one of our specialties.' },
-      { q: 'Is there a long contract?', a: 'No. It’s month-to-month, no lock-in; cancel with 30 days’ notice. SEO usually needs 3–6 months to show strong results, so we recommend giving it that time.' },
+      { q: 'Is there a long contract?', a: 'No long contract. There is an initial three-month commitment, then it’s month-to-month: cancel with 30 days’ written notice. SEO usually needs 3–6 months to show strong results, so we recommend giving it that time.' },
     ],
     related: ['google-ads-management', 'content-creative', 'product-listing-catalog-management', 'shopify-store-development'],
     cta: { title: 'Get a free SEO audit.', sub: 'We check your site and send the fixes that will move rankings and sales first.', button: 'Get a free SEO audit' },
@@ -199,7 +199,7 @@ export const copy: Record<string, Partial<Landing>> = {
       { q: 'Which platforms do you manage?', a: 'Shopify, WooCommerce and custom stores.' },
       { q: 'How do I send tasks?', a: 'Through a shared task board, email or WhatsApp.' },
       { q: 'How many products can you add each month?', a: 'It depends on your plan; we agree a monthly quota upfront.' },
-      { q: 'Is there a long contract?', a: 'No. It’s month-to-month, no lock-in; cancel with 30 days’ notice.' },
+      { q: 'Is there a long contract?', a: 'No long contract. There is an initial three-month commitment, then it’s month-to-month: cancel with 30 days’ written notice.' },
     ],
     related: ['dedicated-ecommerce-team', 'product-listing-catalog-management', 'marketplace-management', 'ecommerce-marketing-agency'],
     cta: { title: 'Get a free store audit.', sub: 'We review your store and show what we would take off your plate first.', button: 'Get a free store audit' },
@@ -245,12 +245,12 @@ export const copy: Record<string, Partial<Landing>> = {
     h1: 'Your own e-commerce team,',
     h1Accent: 'without the hiring headache.',
     sub: 'Get e-commerce specialists from our own team, already trained in our processes and approved by us before they join your business. They work only on your store, every working day, while we manage and quality-check their work. Need more people? We can add them within 2–4 working days.',
-    proof: ['From our own trained team', 'Extra people in 2–4 working days', 'Quality-checked by us', 'Month-to-month, no lock-in'],
+    proof: ['From our own trained team', 'Extra people in 2–4 working days', 'Quality-checked by us', 'Month-to-month after the first three months'],
     lists: [{ title: 'Roles you can hire', items: ['E-commerce Specialist', 'Product Listing / Catalog Specialist', 'Image Editor', 'Content Writer', 'Marketplace Manager', 'Social Media Executive', 'Performance Marketer', 'Shopify Developer', 'Virtual Assistant for online stores'] }],
     framework: steps('How it works', 'Your specialist works in your tools as part of your team; we handle training, quality and cover.', [
       'Tell us the role, tasks and working hours you need', 'We assign a specialist from our own team, already trained and approved by us', 'They work in your tools (Shopify, Slack, WhatsApp, Sheets) as part of your team', 'A team lead on our side checks quality and reports to you weekly', 'Need more people or a replacement? We add trained, approved specialists within 2–4 working days',
     ]),
-    why: ['Specialists come from our own trained and approved team', 'Extra people within 2–4 working days', 'One monthly fee, no recruitment or HR costs', 'Trained in our processes and listing guidelines', 'Quality checks and backup cover included', 'Hours that overlap with your business day', 'Month-to-month, no lock-in (scale up, down or cancel with 30 days’ notice)'],
+    why: ['Specialists come from our own trained and approved team', 'Extra people within 2–4 working days', 'One monthly fee, no recruitment or HR costs', 'Trained in our processes and listing guidelines', 'Quality checks and backup cover included', 'Hours that overlap with your business day', 'Month-to-month after an initial three-month commitment (then scale up, down or cancel with 30 days’ written notice)'],
     who: 'Online stores in the UK, US and UAE that want offshore support at a lower cost, and growing brands that need help but are not ready to hire in-house.',
     faqs: [
       { q: 'Is the person full-time on my business?', a: 'Yes, for full-time plans. Part-time plans are also available.' },
@@ -476,7 +476,7 @@ export const copy: Record<string, Partial<Landing>> = {
     framework: steps('How it works', 'Discovery and a prototype before any big build, then short sprints with weekly demos.', [
       'Discovery: we understand the problem and the users', 'Scope, prototype and fixed quote', 'Build in short sprints with weekly demos', 'Launch, test and train', 'Support and new features as you grow',
     ]),
-    why: ['We run e-commerce operations ourselves, so we build tools that solve real day-to-day problems', 'Fixed scope and price', 'You own the code', 'Weekly progress you can see'],
+    why: ['We run e-commerce operations ourselves, so we build tools that solve real day-to-day problems', 'Fixed scope and price', 'Your custom code belongs to you once fully paid', 'Weekly progress you can see'],
     faqs: [
       { q: 'I only have an idea. Can you help?', a: 'Yes. We start with a short discovery and prototype before any big build.' },
       { q: 'Who owns the software?', a: 'You do, including the source code, once paid.' },

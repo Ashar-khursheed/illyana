@@ -231,7 +231,7 @@ export const build: Landing[] = [
     h1: 'A brand people trust',
     h1Accent: 'before you say a word.',
     sub: 'Most logos are decoration. We build brands as business systems — positioning, identity and templates — so every touchpoint sells for you, from your store to your packaging.',
-    proof: ['Ready in 3–10 working days', 'You own every file', 'Social & packaging templates'],
+    proof: ['Ready in 3–10 working days', 'Final files are yours once fully paid', 'Social & packaging templates'],
     scene: { kicker: 'From scattered to unforgettable', title: 'Watch a brand', accent: 'take shape.' },
     pains: [
       { title: 'You look smaller than you are', body: "Inconsistent logos, colours and tone make a serious business look like a side project — and buyers pay less for brands they don't trust." },
@@ -271,7 +271,7 @@ export const build: Landing[] = [
       { them: 'A logo and a PDF', us: 'A complete brand system with templates you can use' },
       { them: 'Design first, strategy never', us: 'Positioning and messaging before a single sketch' },
       { them: 'Endless revision rounds', us: 'Fixed price and revision rounds agreed upfront' },
-      { them: 'Agency keeps the source files', us: 'You own every file on full payment' },
+      { them: 'Agency keeps the source files', us: 'You own your final files on full payment' },
       { them: 'Gone after handover', us: 'Rollout help and monthly content available' },
     ],
     packages: [

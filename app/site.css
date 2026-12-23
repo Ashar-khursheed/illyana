@@ -495,3 +495,15 @@
 .flags svg { width: 20px; height: 14px; border-radius: 3px; box-shadow: 0 0 0 1px rgba(0,0,0,.08); }
 .wk-item__phflags { position: absolute; top: 22px; left: 24px; gap: 8px; }
 .wk-item__phflags svg { width: 42px; height: 28px; border-radius: 5px; }
+
+/* Trust numbers: three items fill the row on desktop; on small screens the first takes its own row */
+.stat b, .lp-stats b { white-space: nowrap; }
+.stats:has(> :nth-child(3):last-child), .lp-stats:has(> :nth-child(3):last-child) { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.ila-stats > :first-child:nth-last-child(odd) { grid-column: 1 / -1; }
+@media (max-width: 900px) {
+  .stats:has(> :nth-child(3):last-child), .lp-stats:has(> :nth-child(3):last-child) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .stats > :first-child:nth-last-child(3), .lp-stats > :first-child:nth-last-child(3) { grid-column: 1 / -1; border-right-width: 0; }
+  .lp-stats > :first-child:nth-last-child(3) { border-right-width: 1px; }
+  .stats > :nth-child(2):nth-last-child(2) { padding-left: 0; border-top: 1px solid var(--line); border-right: 1px solid var(--line); }
+  .stats > :nth-child(3):last-child { padding-left: 16px; }
+}

@@ -1,5 +1,5 @@
 import { getCatalog, getServices, getSettings } from '@/lib/data';
-import { CatalogItem } from '@/lib/catalog';
+import { CatalogItem, includesList } from '@/lib/catalog';
 import { stats } from '@/lib/content';
 import type { Landing } from '@/lib/landing-types';
 import { site } from '@/lib/site';
@@ -10,11 +10,11 @@ import { HeroVisual, Showcase } from './Showcases';
 
 const pad = (n: number) => String(n).padStart(2, '0');
 
-// Monthly services promise different things from build projects (no code warranty, no lock-in).
+// Monthly services promise different things from build projects (no code warranty; notice period instead).
 const MONTHLY_STATS = [
   { value: 100, unit: '%', label: 'Ad accounts, pages and data stay in your name' },
   { value: 7, unit: 'd', label: 'A report every week, straight from the platforms' },
-  { value: 30, unit: 'd', label: 'Notice to cancel. Month-to-month, no lock-in' },
+  { value: 30, unit: 'd', label: 'Written notice to cancel, after the initial three-month commitment' },
   { value: 4, unit: 'h', label: 'Target first response on business days' },
 ];
 
@@ -230,7 +230,7 @@ export async function LandingPage({ l }: { l: Landing }) {
               <p className="lp-pack__for">{p.for}</p>
               <b className="lp-pack__price"><Price id={p.id} /></b>
               <p className="lp-pack__time mono">{p.item.timeline}</p>
-              <ul>{p.item.includes.split(/,\s*/).map(x => <li key={x}>{x}</li>)}</ul>
+              <ul>{includesList(p.item.includes).map(x => <li key={x}>{x}</li>)}</ul>
               <a href="#contact" className={`btn btn--wide${p.highlight ? '' : ' btn--ghost'}`}>Choose this package</a>
             </article>
           ))}

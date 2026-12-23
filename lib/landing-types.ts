@@ -56,4 +56,4 @@ export const steps = (name: string, intro: string, list: string[]): Landing['fra
 });
 
 export const ONE_TIME_NOTE = 'Starting prices. Your exact fixed price is confirmed in a written proposal. 50% advance, balance by milestones.';
-export const MONTHLY_NOTE = 'Monthly fee billed in advance. Month-to-month, no lock-in: cancel with 30 days’ notice. Ad spend is paid by you directly to the platforms.';
+export const MONTHLY_NOTE = 'Monthly fee billed in advance. Initial three-month commitment, then month-to-month: cancel with 30 days’ written notice. Ad spend is paid by you directly to the platforms.';

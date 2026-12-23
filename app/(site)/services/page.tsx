@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import { Price } from '@/components/Region';
+import { PriceFrom } from '@/components/Region';
 import { PageHero, PageShell } from '@/components/site/PageShell';
 import { getServices } from '@/lib/data';
 import { serviceMenu } from '@/lib/landings';
@@ -32,7 +32,7 @@ export default async function ServicesPage() {
                 <span className="svc-card__eyebrow mono">{s.eyebrow}</span>
                 <h3>{s.nav}</h3>
                 <p>{s.short}</p>
-                {s.packages[0] && <span className="svc-card__from">From <Price id={s.packages[0].id} /></span>}
+                {s.packages[0] && <span className="svc-card__from"><PriceFrom id={s.packages[0].id} /></span>}
                 <i className="svc-card__arrow" aria-hidden="true">→</i>
               </a>
             ))}

@@ -71,6 +71,10 @@ export async function loadBuiltInContent() {
   await query("DELETE FROM settings WHERE k = 'work'");
   // Targeted wording updates to legal pages; other admin edits to those pages are kept.
   for (const u of legalUpdates) {
-    await query('UPDATE legal_pages SET body = REPLACE(body, ?, ?) WHERE slug = ?', [u.from, u.to, u.slug]);
+    await query('UPDATE legal_pages SET body = REPLACE(body, ?, ?) WHERE slug = ? AND INSTR(body, ?) > 0', [u.from, u.to, u.slug, u.from]);
+  }
+  // Built-in posts were saved with "starts at From $750 (From PKR ...)": drop the extra "From".
+  for (const [from, to] of [['starts at From ', 'starts at '], ['(From PKR ', '(PKR ']]) {
+    await query('UPDATE posts SET body = REPLACE(body, ?, ?) WHERE INSTR(body, ?) > 0', [from, to, from]);
   }
 }

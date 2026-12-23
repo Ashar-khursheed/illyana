@@ -1,4 +1,4 @@
-import { CatalogItem, priceText, Region } from './catalog';
+import { bareFrom, CatalogItem, priceText, Region } from './catalog';
 import { CONTACT_EMAIL } from './content';
 import { WHATSAPP2_DISPLAY, WHATSAPP2_LINK, WHATSAPP_DISPLAY, WHATSAPP_LINK } from './site';
 
@@ -124,7 +124,7 @@ export const WELCOME: BotReply = {
 export function reply(input: string, ctx: BotContext, env: BotEnv): BotReply {
   const text = input.toLowerCase().trim();
   const find = (id?: string) => env.catalog.find(c => c.id === id);
-  const price = (c: CatalogItem) => priceText(c, env.region);
+  const startText = (c: CatalogItem) => bareFrom(priceText(c, env.region));
   const link = (id: string) => (SERVICE_PAGE[id] ? ` [See details →](/${SERVICE_PAGE[id]})` : '');
 
   // ---- Lead details typed straight into the chat ----
@@ -157,7 +157,7 @@ export function reply(input: string, ctx: BotContext, env: BotEnv): BotReply {
     const c = find(service ?? ctx.lastService);
     if (c) {
       return {
-        text: `**${c.name}** starts at **${price(c)}** (${c.timeline}). Your exact price comes in a written proposal before any work starts.${link(c.id)}`,
+        text: `**${c.name}** starts at **${startText(c)}** (${c.timeline}). Your exact price comes in a written proposal before any work starts.${link(c.id)}`,
         card: { type: 'price', id: c.id },
         chips: [CHIPS.estimate, CHIPS.payment, CHIPS.human],
       };
@@ -191,12 +191,12 @@ export function reply(input: string, ctx: BotContext, env: BotEnv): BotReply {
       return { text: 'Fair question. These come straight from our published [Terms of Service](/terms-of-service):', card: { type: 'guarantees' }, chips: [CHIPS.payment, CHIPS.estimate, CHIPS.human] };
     case 'refund':
       return {
-        text: 'Our refund policy is simple:\n- Cancel before work starts: advance refunded minus 10% admin cost\n- After work starts: unused advance above work done is refunded\n- Monthly services: paid months are non-refundable; cancel with 30 days’ notice\n[Read the full policy →](/refund-and-cancellation-policy)',
+        text: 'Our refund policy is simple:\n- Cancel before work starts: advance refunded minus 10% admin cost\n- After work starts: unused advance above work done is refunded\n- Monthly services: paid months are non-refundable; after the initial three months, cancel with 30 days’ written notice\n[Read the full policy →](/refund-and-cancellation-policy)',
         chips: [CHIPS.payment, CHIPS.human],
       };
     case 'payment':
       return {
-        text: 'Payments are simple:\n- Projects: **50% advance**, the rest by milestones and in full before go-live\n- Monthly services: billed in advance, **month-to-month, no lock-in** (30 days’ notice)\n- Bank transfer, approved wallets, Payoneer or Wise — in USD, GBP, AED or PKR',
+        text: 'Payments are simple:\n- Projects: **50% advance**, the rest by milestones and in full before go-live\n- Monthly services: billed in advance, **initial three-month commitment**, then month-to-month (30 days’ written notice)\n- Bank transfer, approved wallets, Payoneer or Wise — in USD, GBP, AED or PKR',
         chips: [CHIPS.estimate, CHIPS.trust, CHIPS.human],
       };
     case 'services':
@@ -205,7 +205,7 @@ export function reply(input: string, ctx: BotContext, env: BotEnv): BotReply {
       return { text: `Of course — a real person will reply. Leave your details below, message us on WhatsApp at [${WHATSAPP_DISPLAY}](${WHATSAPP_LINK}) or [${WHATSAPP2_DISPLAY}](${WHATSAPP2_LINK}), or email **${CONTACT_EMAIL}**.`, card: { type: 'lead' } };
     case 'support': {
       const care = find('care');
-      return { text: `Every development project includes a **30-day free bug-fix warranty**.${care ? ` After that, a care plan starts at **${price(care)}** for updates, backups, uptime and small fixes.` : ''}`, chips: [CHIPS.trust, CHIPS.human] };
+      return { text: `Every development project includes a **30-day free bug-fix warranty**.${care ? ` After that, a care plan starts at **${startText(care)}** for updates, backups, uptime and small fixes.` : ''}`, chips: [CHIPS.trust, CHIPS.human] };
     }
     case 'about':
       return { text: `**ilyana Digital (Private) Limited** is a 360° e-commerce and technology company. Remote-first, serving clients worldwide. [About us →](/about)`, chips: [CHIPS.services, CHIPS.human] };
@@ -222,7 +222,7 @@ export function reply(input: string, ctx: BotContext, env: BotEnv): BotReply {
   const c = find(service);
   if (c) {
     return {
-      text: `**${c.name}** — ${c.includes}. Starts at **${price(c)}**, ${c.timeline}.${link(c.id)}`,
+      text: `**${c.name}** — ${c.includes}. Starts at **${startText(c)}**, ${c.timeline}.${link(c.id)}`,
       card: { type: 'price', id: c.id },
       chips: [CHIPS.estimate, CHIPS.timeline, CHIPS.human],
     };

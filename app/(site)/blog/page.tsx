@@ -5,14 +5,12 @@ import { readingMinutes } from '@/lib/markdown';
 import { pageMetadata } from '@/lib/seo';
 import { site } from '@/lib/site';
 import { pkDate } from '@/lib/time';
+import { PAGE_META } from '@/lib/meta';
 
 export const revalidate = 600;
 
 export function generateMetadata(): Promise<Metadata> {
-  return pageMetadata('/blog', {
-    title: 'Blog — E-commerce, Shopify, Marketing & AI Guides',
-    description: 'Practical guides on Shopify stores, e-commerce marketing, SEO, marketplaces and AI automation from the ilyana Digital team.',
-  });
+  return pageMetadata('/blog', PAGE_META['/blog']);
 }
 
 const fmt = (d: string | null) => pkDate(d);

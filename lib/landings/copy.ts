@@ -1,4 +1,5 @@
 import { Landing, steps } from '../landing-types';
+import { SERVICE_META } from '../meta';
 
 /**
  * Page copy supplied by ilyana Digital (Dec 2026). Each entry replaces the matching fields of the
@@ -18,7 +19,6 @@ export const copy: Record<string, Partial<Landing>> = {
     related: ['content-creative', 'website-development-company', 'social-media-marketing'],
   },
   'digital-marketing-agency': {
-    metaTitle: 'Digital Marketing Agency — SEO, Google & Meta Ads That Bring Sales',
     proof: MARKETING_PROMISES,
     why: ['One partner for the full 360°: your store, content, ads and operations work together', 'We keep a 90-day growth plan so every month builds on the last', 'Reports straight from Google, Meta and your store'],
     related: ['seo-services', 'google-ads-management', 'social-media-marketing', 'content-creative', 'ecommerce-store-management'],
@@ -29,8 +29,6 @@ export const copy: Record<string, Partial<Landing>> = {
   },
   'shopify-store-development': {
     keyword: 'Shopify store development',
-    metaTitle: 'Shopify Store Development — Stores Built to Sell',
-    metaDescription: 'Custom Shopify stores that load fast, rank on Google and turn visitors into buyers. Setup, design, product upload, payments, apps and training, by a Shopify Partner.',
     h1: 'Shopify stores built to sell',
     h1Accent: 'from day one.',
     sub: 'We plan, design and launch your Shopify store, with your products, payments, shipping and tracking ready on launch day. Then we can run and grow it for you.',
@@ -67,8 +65,6 @@ export const copy: Record<string, Partial<Landing>> = {
 
   'seo-services': {
     keyword: 'SEO services',
-    metaTitle: 'SEO Services: E-commerce, Technical & Local SEO',
-    metaDescription: 'SEO services that bring buyers, not just visitors. E-commerce and Shopify SEO, technical SEO, local SEO, content and link building, with monthly ranking and traffic reports.',
     h1: 'Get found by buyers,',
     h1Accent: 'not just visitors.',
     sub: 'Our SEO services fix what stops Google from ranking your site, target the keywords your customers search, and build content and links that keep traffic growing month after month.',
@@ -99,8 +95,6 @@ export const copy: Record<string, Partial<Landing>> = {
 
   'google-ads-management': {
     keyword: 'Google Ads management',
-    metaTitle: 'Google Ads Management & PPC Services (SEM)',
-    metaDescription: 'Google Ads management that pays for itself. Search, Shopping, Performance Max and YouTube campaigns with conversion tracking, weekly optimisation and clear reports.',
     h1: 'Google Ads that',
     h1Accent: 'pay for themselves.',
     sub: 'Our Google Ads management and PPC services put your products and services in front of people who are ready to buy, and keep every rupee or dollar of ad spend accountable.',
@@ -130,8 +124,6 @@ export const copy: Record<string, Partial<Landing>> = {
 
   'product-listing-catalog-management': {
     keyword: 'product listing services',
-    metaTitle: 'Product Listing & Catalog Management Services',
-    metaDescription: 'Product listing and catalog management services for Shopify, WooCommerce, Amazon and custom stores. Bulk upload, SEO product content, attributes, image editing and two-step quality checks.',
     h1: 'Thousands of products.',
     h1Accent: 'Zero messy listings.',
     sub: 'Our product listing and catalog management services turn supplier catalogs, price sheets and spec sheets into clean, complete, SEO-ready product pages, uploaded to your store and checked twice before they go live.',
@@ -174,8 +166,6 @@ export const copy: Record<string, Partial<Landing>> = {
 
   'ecommerce-store-management': {
     keyword: 'e-commerce store management',
-    metaTitle: 'E-commerce & Shopify Store Management Services',
-    metaDescription: 'Outsourced e-commerce store management: product listings, sales and campaign setups, collections, banners, inventory, apps and monthly reports, handled by a dedicated team.',
     h1: 'Your store, run like a full-time team,',
     h1Accent: 'for less than one hire.',
     sub: 'Our e-commerce store management services take care of the daily work on your Shopify or online store: new products, sales, banners, inventory, apps and reports, so you can focus on buying, branding and growth.',
@@ -207,8 +197,6 @@ export const copy: Record<string, Partial<Landing>> = {
 
   'marketplace-management': {
     keyword: 'marketplace management services',
-    metaTitle: 'Marketplace Management Services for Amazon, Daraz & eBay',
-    metaDescription: 'Grow your sales on Amazon, Daraz, eBay and other marketplaces. Account setup, listing optimisation, campaigns, stock sync and account health, managed for you.',
     h1: 'Sell more on Amazon, Daraz and eBay,',
     h1Accent: 'without the daily hassle.',
     sub: 'Our marketplace management services handle your seller accounts end to end: listings that rank, campaigns that sell, stock that stays in sync and account health that stays green.',
@@ -240,8 +228,6 @@ export const copy: Record<string, Partial<Landing>> = {
 
   'dedicated-ecommerce-team': {
     keyword: 'hire e-commerce team',
-    metaTitle: 'Hire a Dedicated E-commerce Team (Outsourced Staff)',
-    metaDescription: 'Hire trained e-commerce executives, listing specialists, designers and marketers who work only on your business, managed and quality-checked by us.',
     h1: 'Your own e-commerce team,',
     h1Accent: 'without the hiring headache.',
     sub: 'Get e-commerce specialists from our own team, already trained in our processes and approved by us before they join your business. They work only on your store, every working day, while we manage and quality-check their work. Need more people? We can add them within 2–4 working days.',
@@ -265,8 +251,6 @@ export const copy: Record<string, Partial<Landing>> = {
     nav: 'Shopify Store Audit',
     short: 'Free 40-point store review',
     keyword: 'free Shopify store audit',
-    metaTitle: 'Free Shopify & E-commerce Store Audit',
-    metaDescription: 'Get a free 40-point audit of your Shopify or online store: speed, SEO, conversion, tracking and listings, with a clear action plan.',
     eyebrow: 'Free store audit',
     h1: 'Find out what’s stopping your store from selling more.',
     h1Accent: 'Free.',
@@ -296,8 +280,6 @@ export const copy: Record<string, Partial<Landing>> = {
 
   'social-media-marketing': {
     keyword: 'social media marketing services',
-    metaTitle: 'Social Media Marketing & Management Services',
-    metaDescription: 'Social media marketing that sells: content calendars, posts, reels, community management and Meta and TikTok ads for Instagram, Facebook, TikTok and LinkedIn.',
     h1: 'Social media that sells,',
     h1Accent: 'not just posts.',
     sub: 'Our social media management services plan, create, post and promote your content on Instagram, Facebook, TikTok and LinkedIn, then measure what turns followers into customers.',
@@ -326,8 +308,6 @@ export const copy: Record<string, Partial<Landing>> = {
 
   'content-creative': {
     keyword: 'content creation services',
-    metaTitle: 'Content & Creative Services: Social Posts, Reels, Product Photos & Copy',
-    metaDescription: 'Scroll-stopping social posts, reels, ad creatives, product photo editing and website copy, made to grow sales across every channel.',
     h1: 'Content that stops the scroll',
     h1Accent: 'and sells.',
     sub: 'From social posts and reels to ad creatives, product images and website copy, we create the content your brand needs every week, in one consistent style.',
@@ -355,8 +335,6 @@ export const copy: Record<string, Partial<Landing>> = {
 
   'ui-ux-design': {
     keyword: 'UI/UX design services',
-    metaTitle: 'UI/UX Design Services for Websites, Stores & Apps',
-    metaDescription: 'User-friendly UI/UX design for websites, online stores, apps and software. Research, wireframes, clickable prototypes and design systems that turn visitors into customers.',
     h1: 'Design that people understand',
     h1Accent: 'in seconds.',
     sub: 'We design websites, online stores, mobile apps and business software that look good, feel simple and help your customers do what they came for: buy, book or get in touch.',
@@ -379,8 +357,6 @@ export const copy: Record<string, Partial<Landing>> = {
   'ai-agents-chatbots': {
     nav: 'AI Agents & Chatbots',
     keyword: 'AI chatbot development',
-    metaTitle: 'AI Chatbots & AI Agents for WhatsApp and Websites',
-    metaDescription: 'AI chatbots and agents that answer customers 24/7 on WhatsApp and your website, capture leads, track orders and hand over to your team when needed.',
     h1: 'An AI assistant that answers your customers',
     h1Accent: '24/7.',
     sub: 'We build AI chatbots and agents that reply instantly on WhatsApp, your website, Instagram and Messenger, trained on your products, prices and policies, so your team only handles what really needs a person.',
@@ -409,8 +385,6 @@ export const copy: Record<string, Partial<Landing>> = {
   'ai-product-content': {
     nav: 'AI Product Content at Scale',
     keyword: 'AI product descriptions',
-    metaTitle: 'AI Product Descriptions & Catalog Content at Scale',
-    metaDescription: 'SEO-ready product titles, descriptions, attributes and meta for thousands of SKUs, created with AI and checked by people. Fast, consistent and on-brand.',
     h1: 'Thousands of product pages.',
     h1Accent: 'Written in days, not months.',
     sub: 'We turn supplier catalogs, spec sheets and messy product data into clean, SEO-ready product content, using AI for speed and people for accuracy.',
@@ -430,8 +404,6 @@ export const copy: Record<string, Partial<Landing>> = {
 
   'business-automation': {
     keyword: 'business process automation',
-    metaTitle: 'Business Process & Workflow Automation Services',
-    metaDescription: 'Automate orders, invoices, reports, lead follow-ups and data entry. We connect your tools so work happens faster, with fewer mistakes.',
     h1: 'Stop doing the same task',
     h1Accent: 'twice.',
     sub: 'We find the repetitive work in your business (copying data, sending updates, making reports) and automate it, so your team saves hours every week and makes fewer mistakes.',
@@ -460,8 +432,6 @@ export const copy: Record<string, Partial<Landing>> = {
   'custom-ai-tools-saas': {
     nav: 'Custom AI Tools & SaaS',
     keyword: 'custom AI tools',
-    metaTitle: 'Custom AI Tools, Software & SaaS Development',
-    metaDescription: 'Have a business problem? We design and build custom software, AI tools, dashboards and SaaS products that solve it, from idea to launch.',
     h1: 'Have a problem?',
     h1Accent: 'We’ll build the tool that solves it.',
     sub: 'When ready-made software doesn’t fit, we build your own: internal tools, AI-powered apps, client portals, dashboards and full SaaS products, designed around how your business really works.',
@@ -488,9 +458,10 @@ export const copy: Record<string, Partial<Landing>> = {
 };
 
 /** Apply the supplied copy to a built-in service page. */
+/** Doc copy and search titles/descriptions win over the base page. */
 export function withCopy(l: Landing): Landing {
-  const c = copy[l.slug];
-  if (!c) return l;
+  const m = SERVICE_META[l.slug];
+  const c: Partial<Landing> = { ...copy[l.slug], ...(m ? { metaTitle: m.title, metaDescription: m.description } : {}) };
   const priceFaqs = c.faqs ? l.faqs.filter(f => /cost|price|much/i.test(f.q) && !c.faqs!.some(x => x.q === f.q)) : [];
   return { ...l, ...c, faqs: c.faqs ? [...c.faqs, ...priceFaqs] : l.faqs, cta: { ...l.cta, ...c.cta } };
 }

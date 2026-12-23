@@ -4,14 +4,12 @@ import { PageHero, PageShell } from '@/components/site/PageShell';
 import { getServices } from '@/lib/data';
 import { serviceMenu } from '@/lib/landings';
 import { pageMetadata } from '@/lib/seo';
+import { PAGE_META } from '@/lib/meta';
 
 export const revalidate = 3600;
 
 export function generateMetadata(): Promise<Metadata> {
-  return pageMetadata('/services', {
-    title: 'Services — Build, Grow, Operate & Automate Your Digital Business',
-    description: 'Websites, Shopify stores, apps and branding; SEO, ads and social media; store and marketplace management; AI chatbots and automation — all from one team.',
-  });
+  return pageMetadata('/services', PAGE_META['/services']);
 }
 
 export default async function ServicesPage() {

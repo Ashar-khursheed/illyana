@@ -5,18 +5,11 @@ import { headings, renderMarkdown, withHeadingIds } from '@/lib/markdown';
 import { pageMetadata } from '@/lib/seo';
 import { PageHero, PageShell } from './PageShell';
 import { pkDate } from '@/lib/time';
-
-const DESCRIPTIONS: Record<string, string> = {
-  'privacy-policy': 'How ilyana Digital collects, uses, shares and protects personal data, and the rights you have over it.',
-  'terms-of-service': 'The terms that govern use of our website and the services ilyana Digital provides.',
-  'refund-and-cancellation-policy': 'How refunds and cancellations work for projects and monthly services at ilyana Digital.',
-  disclaimer: 'Important information about pricing, estimates, illustrative examples and third-party content on our website.',
-  'cookie-policy': 'The cookies and similar tools we use, why we use them, and how to change your choices.',
-};
+import { metaFor } from '@/lib/meta';
 
 export async function legalMetadata(slug: string): Promise<Metadata> {
   const page = await getLegalPage(slug);
-  return pageMetadata(`/${slug}`, { title: page?.title ?? 'Policy', description: DESCRIPTIONS[slug] ?? page?.title ?? '' });
+  return pageMetadata(`/${slug}`, { title: page?.title ?? 'Policy', description: metaFor(`/${slug}`)?.description ?? page?.title ?? '' });
 }
 
 export async function LegalDoc({ slug }: { slug: string }) {

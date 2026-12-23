@@ -5,22 +5,23 @@ import { query } from '@/lib/db';
 import { getSettings, rowToSeo, SeoMeta } from '@/lib/data';
 import { parseJson } from '@/lib/db';
 import { resetSeo, saveSeo, saveSettingBlob } from '../../actions';
+import { metaFor, PAGE_META } from '@/lib/meta';
 
 export const metadata = { title: 'SEO & Sitemap' };
 
 type Page = { path: string; name: string; kind: string; title: string; description: string };
 
 const STATIC: Page[] = [
-  { path: '/', name: 'Home', kind: 'Page', title: 'ilyana Digital — Your 360° E-commerce & Technology Partner', description: '' },
-  { path: '/services', name: 'Services', kind: 'Page', title: 'Services — Build, Grow, Operate & Automate Your Digital Business', description: '' },
-  { path: '/pricing', name: 'Pricing', kind: 'Page', title: 'Pricing — Websites, Shopify Stores, Marketing, Store Management & AI', description: '' },
-  { path: '/contact', name: 'Contact', kind: 'Page', title: 'Contact ilyana Digital — Tell Us About Your Project', description: '' },
-  { path: '/ai-automation', name: 'AI & Automation', kind: 'Page', title: 'AI & Automation Services for E-commerce and Business', description: '' },
-  { path: '/case-studies', name: 'Case studies', kind: 'Page', title: 'Case Studies — E-commerce Stores We Build, Grow and Run', description: '' },
-  { path: '/work', name: 'Work', kind: 'Page', title: 'Our Work - E-commerce Stores We Build, Grow and Run', description: '' },
-  { path: '/about', name: 'About', kind: 'Page', title: 'About ilyana Digital — Built by an E-commerce Operator', description: '' },
-  { path: '/resources', name: 'Resources', kind: 'Page', title: 'Resources — Free Audit, Guides, Pricing, FAQs & Policies', description: '' },
-  { path: '/blog', name: 'Blog', kind: 'Page', title: 'Blog — E-commerce, Shopify, Marketing & AI Guides', description: '' },
+  { path: '/', name: 'Home', kind: 'Page', ...PAGE_META['/'] },
+  { path: '/services', name: 'Services', kind: 'Page', ...PAGE_META['/services'] },
+  { path: '/pricing', name: 'Pricing', kind: 'Page', ...PAGE_META['/pricing'] },
+  { path: '/contact', name: 'Contact', kind: 'Page', ...PAGE_META['/contact'] },
+  { path: '/ai-automation', name: 'AI & Automation', kind: 'Page', ...PAGE_META['/ai-automation'] },
+  { path: '/case-studies', name: 'Case studies', kind: 'Page', ...PAGE_META['/case-studies'] },
+  { path: '/work', name: 'Work', kind: 'Page', ...PAGE_META['/work'] },
+  { path: '/about', name: 'About', kind: 'Page', ...PAGE_META['/about'] },
+  { path: '/resources', name: 'Resources', kind: 'Page', ...PAGE_META['/resources'] },
+  { path: '/blog', name: 'Blog', kind: 'Page', ...PAGE_META['/blog'] },
 ];
 
 type Props = { searchParams: Promise<{ path?: string }> };
@@ -37,8 +38,8 @@ export default async function SeoAdmin({ searchParams }: Props) {
   const pages: Page[] = [
     ...STATIC,
     ...services.map(s => { const d = parseJson<{ nav?: string; metaTitle?: string; metaDescription?: string }>(s.data, {}); return { path: `/${s.slug}`, name: d.nav ?? s.slug, kind: 'Service', title: d.metaTitle ?? '', description: d.metaDescription ?? '' }; }),
-    ...posts.map(p => ({ path: `/blog/${p.slug}`, name: p.title, kind: 'Blog', title: p.seo_title || p.title, description: p.seo_description || p.excerpt })),
-    ...legal.map(l => ({ path: `/${l.slug}`, name: l.title, kind: 'Legal', title: l.title, description: '' })),
+    ...posts.map(p => ({ path: `/blog/${p.slug}`, name: p.title, kind: 'Blog', title: p.seo_title || metaFor(`/blog/${p.slug}`)?.title || p.title, description: p.seo_description || metaFor(`/blog/${p.slug}`)?.description || p.excerpt })),
+    ...legal.map(l => ({ path: `/${l.slug}`, name: l.title, kind: 'Legal', title: l.title, description: metaFor(`/${l.slug}`)?.description ?? '' })),
   ];
   const page = pages.find(p => p.path === selected) ?? pages[0];
   const o = overrides[page.path];

@@ -3,14 +3,12 @@ import { PageHero, PageShell } from '@/components/site/PageShell';
 import { pageMetadata } from '@/lib/seo';
 import { site } from '@/lib/site';
 import { caseStudies } from '@/lib/work-seed';
+import { PAGE_META } from '@/lib/meta';
 
 export const revalidate = 3600;
 
 export function generateMetadata(): Promise<Metadata> {
-  return pageMetadata('/case-studies', {
-    title: 'Case Studies — E-commerce Stores We Build, Grow and Run',
-    description: 'Real e-commerce case studies: Shopify rebuilds, SEO, ads, creatives, catalog management and marketplace growth for retailers in the UK, US, UAE and Pakistan.',
-  });
+  return pageMetadata('/case-studies', PAGE_META['/case-studies']);
 }
 
 const pad = (n: number) => String(n).padStart(2, '0');

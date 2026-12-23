@@ -5,14 +5,12 @@ import { groups, includesList } from '@/lib/catalog';
 import { getCatalog, getServices } from '@/lib/data';
 import { pageMetadata } from '@/lib/seo';
 import { site } from '@/lib/site';
+import { PAGE_META } from '@/lib/meta';
 
 export const revalidate = 3600;
 
 export function generateMetadata(): Promise<Metadata> {
-  return pageMetadata('/pricing', {
-    title: 'Pricing — Websites, Shopify Stores, Marketing, Store Management & AI',
-    description: 'Transparent starting prices in USD and PKR for websites, Shopify stores, apps, branding, SEO, ads, social media, store and marketplace management, and AI automation.',
-  });
+  return pageMetadata('/pricing', PAGE_META['/pricing']);
 }
 
 const NOTES = [

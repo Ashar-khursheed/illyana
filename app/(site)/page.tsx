@@ -12,14 +12,15 @@ import { ContactAside } from '@/components/landing/LandingPage';
 import { getHome, getServices, getSettings } from '@/lib/data';
 import { serviceMenu } from '@/lib/landings';
 import { pageMetadata } from '@/lib/seo';
-import { LOCATION_LINE, POSITIONING, site } from '@/lib/site';
+import { LOCATION_LINE } from '@/lib/site';
+import { PAGE_META } from '@/lib/meta';
 
 const pad = (n: number) => String(n).padStart(2, '0');
 
 export const revalidate = 3600;
 
 export function generateMetadata(): Promise<Metadata> {
-  return pageMetadata('/', { title: site.title, description: POSITIONING });
+  return pageMetadata('/', PAGE_META['/']);
 }
 
 export default async function Home() {

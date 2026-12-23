@@ -3,14 +3,14 @@ import { HeroVisual, Showcase } from '@/components/landing/Showcases';
 import { PageShell } from '@/components/site/PageShell';
 import { pageMetadata } from '@/lib/seo';
 import { site } from '@/lib/site';
+import { PAGE_META } from '@/lib/meta';
 
 export const revalidate = 3600;
 
-const TITLE = 'AI & Automation Services for E-commerce and Business';
-const DESCRIPTION = 'AI automation services that save hours every week: AI chatbots, AI product content, business process automation and custom AI tools, built around how your business works.';
+const META = PAGE_META['/ai-automation'];
 
 export function generateMetadata(): Promise<Metadata> {
-  return pageMetadata('/ai-automation', { title: TITLE, description: DESCRIPTION });
+  return pageMetadata('/ai-automation', META);
 }
 
 const CARDS = [
@@ -40,7 +40,7 @@ export default function AiAutomationPage() {
   const json = JSON.stringify({
     '@context': 'https://schema.org',
     '@graph': [
-      { '@type': 'Service', '@id': `${url}#service`, name: 'AI & Automation', serviceType: 'AI automation services', description: DESCRIPTION, url, provider: { '@id': `${site.url}/#organization` }, areaServed: 'Worldwide',
+      { '@type': 'Service', '@id': `${url}#service`, name: 'AI & Automation', serviceType: 'AI automation services', description: META.description, url, provider: { '@id': `${site.url}/#organization` }, areaServed: 'Worldwide',
         hasOfferCatalog: { '@type': 'OfferCatalog', name: 'AI & Automation services', itemListElement: CARDS.map(c => ({ '@type': 'Offer', itemOffered: { '@type': 'Service', name: c.title, url: `${site.url}${c.href}` } })) } },
       { '@type': 'FAQPage', mainEntity: FAQS.map(f => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })) },
       { '@type': 'BreadcrumbList', itemListElement: [

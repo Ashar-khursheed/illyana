@@ -6,6 +6,7 @@ import { headings, readingMinutes, renderMarkdown, withHeadingIds } from '@/lib/
 import { pageMetadata } from '@/lib/seo';
 import { site } from '@/lib/site';
 import { pkDate } from '@/lib/time';
+import { metaFor } from '@/lib/meta';
 
 type Props = { params: Promise<{ slug: string }> };
 
@@ -19,7 +20,8 @@ export async function generateStaticParams() {
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const p = await getPost((await params).slug);
   if (!p) return {};
-  const meta = await pageMetadata(`/blog/${p.slug}`, { title: p.seoTitle || p.title, description: p.seoDescription || p.excerpt, image: p.coverUrl || undefined, type: 'article' });
+  const built = metaFor(`/blog/${p.slug}`);
+  const meta = await pageMetadata(`/blog/${p.slug}`, { title: p.seoTitle || built?.title || p.title, description: p.seoDescription || built?.description || p.excerpt, image: p.coverUrl || undefined, type: 'article' });
   return { ...meta, openGraph: { ...meta.openGraph, type: 'article', publishedTime: p.publishedAt ?? undefined, modifiedTime: p.updatedAt, tags: p.tags } };
 }
 

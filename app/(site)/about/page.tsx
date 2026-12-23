@@ -5,14 +5,12 @@ import { getHome, getServices } from '@/lib/data';
 import { serviceMenu } from '@/lib/landings';
 import { pageMetadata } from '@/lib/seo';
 import { POSITIONING, site } from '@/lib/site';
+import { PAGE_META } from '@/lib/meta';
 
 export const revalidate = 3600;
 
 export function generateMetadata(): Promise<Metadata> {
-  return pageMetadata('/about', {
-    title: 'About ilyana Digital — Built by an E-commerce Operator',
-    description: 'ilyana Digital is a 360° e-commerce and technology company founded by an e-commerce leader with 9+ years of building and running online stores in the UK, US, UAE and other markets.',
-  });
+  return pageMetadata('/about', PAGE_META['/about']);
 }
 
 const BELIEFS = [

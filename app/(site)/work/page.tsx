@@ -5,14 +5,12 @@ import { getWork } from '@/lib/data';
 import { pageMetadata } from '@/lib/seo';
 import { site } from '@/lib/site';
 import { platforms } from '@/lib/work-seed';
+import { PAGE_META } from '@/lib/meta';
 
 export const revalidate = 3600;
 
 export function generateMetadata(): Promise<Metadata> {
-  return pageMetadata('/work', {
-    title: 'Our Work - E-commerce Stores We Build, Grow and Run',
-    description: 'See the online stores we build, grow and run in the UK, US, UAE and Pakistan: Shopify rebuilds, SEO, ads, catalog management, creatives and marketplace growth.',
-  });
+  return pageMetadata('/work', PAGE_META['/work']);
 }
 
 const pad = (n: number) => String(n).padStart(2, '0');

@@ -2,14 +2,12 @@ import type { Metadata } from 'next';
 import { PageHero, PageShell } from '@/components/site/PageShell';
 import { getHome, getLegalPages, getPublishedPosts, getSettings } from '@/lib/data';
 import { pageMetadata } from '@/lib/seo';
+import { PAGE_META } from '@/lib/meta';
 
 export const revalidate = 3600;
 
 export function generateMetadata(): Promise<Metadata> {
-  return pageMetadata('/resources', {
-    title: 'Resources — Free Audit, Guides, Pricing, FAQs & Policies',
-    description: 'Free Shopify store audit, e-commerce guides, transparent pricing, answers to common questions and our policies — everything in one place.',
-  });
+  return pageMetadata('/resources', PAGE_META['/resources']);
 }
 
 export default async function ResourcesPage() {

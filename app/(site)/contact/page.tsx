@@ -4,14 +4,12 @@ import { PageHero, PageShell } from '@/components/site/PageShell';
 import { getSettings } from '@/lib/data';
 import { pageMetadata } from '@/lib/seo';
 import { site } from '@/lib/site';
+import { PAGE_META } from '@/lib/meta';
 
 export const revalidate = 3600;
 
 export function generateMetadata(): Promise<Metadata> {
-  return pageMetadata('/contact', {
-    title: 'Contact ilyana Digital — Tell Us About Your Project',
-    description: 'Talk to ilyana Digital on WhatsApp or email, or send your project details. A senior lead replies within 4 business hours.',
-  });
+  return pageMetadata('/contact', PAGE_META['/contact']);
 }
 
 export default async function ContactPage() {

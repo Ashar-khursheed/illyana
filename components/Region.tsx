@@ -4,25 +4,28 @@ import { createContext, ReactNode, useContext, useEffect, useMemo, useState } fr
 import { bareFrom, CatalogItem, includesList, money, priceText, Region } from '@/lib/catalog';
 import { Currency, currencyFor, localCatalog, USD } from '@/lib/currency';
 
-const STORE_KEY = 'ilyana-country';
+const PREVIEW_KEY = 'ilyana-preview-country';
 type Ctx = { region: Region; currency: Currency; catalog: CatalogItem[] };
 const RegionContext = createContext<Ctx>({ region: 'global', currency: USD, catalog: [] });
 
-/** Country from the IP address; Pakistan's time zone is the only guess when the host cannot tell. */
+/**
+ * Country from the IP address, asked again on every page load so a VPN or a move shows at once.
+ * Pakistan's time zone is the only guess when the host cannot tell.
+ */
 async function detectCountry(): Promise<string> {
-  // ?country=GB previews another country's prices until the tab is closed.
-  const preview = new URLSearchParams(location.search).get('country')?.toUpperCase();
-  const saved = (() => { try { return sessionStorage.getItem(STORE_KEY); } catch { return null; } })();
-  let country = preview && /^[A-Z]{2}$/.test(preview) ? preview : saved;
-  if (!country) {
-    try {
-      const res = await fetch('/api/geo', { signal: AbortSignal.timeout(3000) });
-      country = ((await res.json()) as { country: string }).country;
-    } catch { /* fall through to the time zone */ }
-  }
-  if (!country) return Intl.DateTimeFormat().resolvedOptions().timeZone === 'Asia/Karachi' ? 'PK' : 'US';
-  try { sessionStorage.setItem(STORE_KEY, country); } catch { /* storage blocked */ }
-  return country;
+  // ?country=GB previews another country's prices until the tab is closed. Only previews are remembered.
+  const asked = new URLSearchParams(location.search).get('country')?.toUpperCase();
+  try {
+    if (asked && /^[A-Z]{2}$/.test(asked)) sessionStorage.setItem(PREVIEW_KEY, asked);
+    const preview = sessionStorage.getItem(PREVIEW_KEY);
+    if (preview) return preview;
+  } catch { if (asked) return asked; /* storage blocked */ }
+  try {
+    const res = await fetch('/api/geo', { cache: 'no-store', signal: AbortSignal.timeout(8000) });
+    const { country } = (await res.json()) as { country: string };
+    if (country) return country;
+  } catch { /* fall through to the time zone */ }
+  return Intl.DateTimeFormat().resolvedOptions().timeZone === 'Asia/Karachi' ? 'PK' : 'US';
 }
 
 /** Shows prices in the currency of the visitor's country and shares the live price list. */

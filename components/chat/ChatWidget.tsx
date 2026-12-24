@@ -83,7 +83,7 @@ function ServicesCard({ onPick }: { onPick: (label: string) => void }) {
   return (
     <div className="ila-card ila-grid">
       {groups.map((g, i) => {
-        const cheapest = catalog.filter(c => c.group === g.id && money(c, region).min > 10).sort((a, b) => money(a, region).min - money(b, region).min)[0];
+        const cheapest = catalog.filter(c => c.group === g.id && money(c, region).min > 0 && money(c, region).suffix !== 'per SKU').sort((a, b) => money(a, region).min - money(b, region).min)[0];
         return (
           <button key={g.id} className="ila-tile" onClick={() => onPick(GROUP_QUESTION[g.id])} style={{ animationDelay: `${i * 50}ms` }}>
             <span>{g.name}</span>
@@ -123,7 +123,7 @@ function ProcessCard() {
 }
 
 function EstimatorCard({ onResult, done }: { onResult: (summary: string, reply: BotReply) => void; done: boolean }) {
-  const { region, catalog } = useRegion();
+  const { region, currency, catalog } = useRegion();
   const [type, setType] = useState<string>();
   const [addons, setAddons] = useState<string[]>([]);
   const toggle = (id: string) => setAddons(a => (a.includes(id) ? a.filter(x => x !== id) : [...a, id]));
@@ -141,7 +141,7 @@ function EstimatorCard({ onResult, done }: { onResult: (summary: string, reply: 
       </div>
     );
   }
-  const est = estimate(item, addons, region);
+  const est = estimate(item, addons, region, currency);
   return (
     <div className="ila-card">
       <p className="ila-card__q"><span>2/2</span> Any extras? <button className="ila-link" onClick={() => setType(undefined)}>change type</button></p>

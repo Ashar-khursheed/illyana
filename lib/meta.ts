@@ -8,7 +8,7 @@ export type PageMeta = { title: string; description: string };
 export const PAGE_META = {
   "/": { title: "E-commerce, Shopify & AI Services | ilyana Digital", description: "Build, grow and run your online store with one team: Shopify development, SEO, ads, store management and AI automation for brands in the US, UK, UAE and beyond." },
   "/services": { title: "E-commerce, Marketing & AI Services", description: "Websites, Shopify stores, apps, SEO, paid ads, store management and AI automation from one remote team. See every service, with clear scope and fixed prices." },
-  "/pricing": { title: "Shopify, SEO & E-commerce Pricing", description: "See clear starting prices in USD for websites, Shopify stores, apps, SEO, ads, store management and AI chatbots. Fixed quote before work starts." },
+  "/pricing": { title: "Shopify, SEO & E-commerce Pricing", description: "See clear prices in your own currency for websites, Shopify stores, apps, SEO, ads, store management and AI. Fixed quote before work starts." },
   "/about": { title: "About Us: Built by E-commerce Operators", description: "Meet the team behind ilyana Digital: 9+ years building and running online stores in the UK, US and UAE, now helping brands worldwide build, grow and operate." },
   "/contact": { title: "Contact Us: Get a Free Consultation", description: "Tell us about your store, website or AI project. A senior lead replies on WhatsApp or email within 4 business hours, wherever in the world you are based." },
   "/work": { title: "Our Work: Shopify & E-commerce Stores", description: "See online stores we build, grow and run for retailers in the UK, US, UAE and Pakistan: Shopify rebuilds, SEO, ads, catalogs and marketplace management." },

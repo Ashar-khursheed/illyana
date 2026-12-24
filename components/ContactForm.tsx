@@ -2,6 +2,7 @@
 
 import { FormEvent, useEffect, useState } from 'react';
 import { CONTACT_EMAIL } from '@/lib/content';
+import { convertText } from '@/lib/currency';
 import { useRegion } from './Region';
 
 const SERVICES = [
@@ -26,7 +27,8 @@ const SALES = {
  * to the team. Only if the server can do neither does it fall back to the visitor's email app.
  */
 export function ContactForm({ source = 'Home page', kind = 'contact', preselect }: { source?: string; kind?: 'contact' | 'audit'; preselect?: string }) {
-  const { region } = useRegion();
+  const { region, currency } = useRegion();
+  const local = (options: string[]) => options.map(o => convertText(o, currency));
   const [invalid, setInvalid] = useState<Record<string, boolean>>({});
   const [state, setState] = useState<'idle' | 'sending' | 'sent' | 'error'>('idle');
   // Ad attribution: keep utm_* / gclid / fbclid so every lead shows which campaign it came from.
@@ -120,7 +122,7 @@ export function ContactForm({ source = 'Home page', kind = 'contact', preselect 
             <legend className="mono">Platform</legend>
             {PLATFORMS.map(n => <label key={n}><input type="radio" name="platform" value={n} defaultChecked={n === 'Shopify'} /><span>{n}</span></label>)}
           </fieldset>
-          {select('sales', 'Monthly sales range (optional)', SALES[region])}
+          {select('sales', 'Monthly sales range (optional)', local(SALES[region]))}
           {field('goal', 'Biggest problem right now', { area: true, required: true })}
         </>
       ) : (
@@ -132,7 +134,7 @@ export function ContactForm({ source = 'Home page', kind = 'contact', preselect 
             <legend className="mono">Service needed</legend>
             {SERVICES.map(n => <label key={n.id}><input type="checkbox" name="need" value={n.label} defaultChecked={n.id === preselect} /><span>{n.label}</span></label>)}
           </fieldset>
-          {select('budget', 'Monthly budget', BUDGETS[region])}
+          {select('budget', 'Monthly budget', local(BUDGETS[region]))}
           {field('message', 'Message', { area: true, required: true })}
           <label className={`consent${invalid.consent ? ' is-invalid' : ''}`}>
             <input type="checkbox" name="consent" value="yes" />

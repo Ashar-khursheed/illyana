@@ -1,31 +1,49 @@
 'use client';
 
-import { createContext, ReactNode, useCallback, useContext, useEffect, useMemo, useState } from 'react';
-import { bareFrom, CatalogItem, money, priceText, Region } from '@/lib/catalog';
+import { createContext, ReactNode, useContext, useEffect, useMemo, useState } from 'react';
+import { bareFrom, CatalogItem, includesList, money, priceText, Region } from '@/lib/catalog';
+import { Currency, currencyFor, localCatalog, USD } from '@/lib/currency';
 
-const STORE_KEY = 'ilyana-region';
-type Ctx = { region: Region; setRegion: (r: Region) => void; catalog: CatalogItem[] };
-const RegionContext = createContext<Ctx>({ region: 'global', setRegion: () => {}, catalog: [] });
+const STORE_KEY = 'ilyana-country';
+type Ctx = { region: Region; currency: Currency; catalog: CatalogItem[] };
+const RegionContext = createContext<Ctx>({ region: 'global', currency: USD, catalog: [] });
 
-/** Picks Global or Pakistan pricing (saved choice first, then time zone) and shares the live price list. */
-export function RegionProvider({ children, catalog }: { children: ReactNode; catalog: CatalogItem[] }) {
-  const [region, setRegionState] = useState<Region>('global');
+/** Country from the IP address; Pakistan's time zone is the only guess when the host cannot tell. */
+async function detectCountry(): Promise<string> {
+  // ?country=GB previews another country's prices until the tab is closed.
+  const preview = new URLSearchParams(location.search).get('country')?.toUpperCase();
+  const saved = (() => { try { return sessionStorage.getItem(STORE_KEY); } catch { return null; } })();
+  let country = preview && /^[A-Z]{2}$/.test(preview) ? preview : saved;
+  if (!country) {
+    try {
+      const res = await fetch('/api/geo', { signal: AbortSignal.timeout(3000) });
+      country = ((await res.json()) as { country: string }).country;
+    } catch { /* fall through to the time zone */ }
+  }
+  if (!country) return Intl.DateTimeFormat().resolvedOptions().timeZone === 'Asia/Karachi' ? 'PK' : 'US';
+  try { sessionStorage.setItem(STORE_KEY, country); } catch { /* storage blocked */ }
+  return country;
+}
+
+/** Shows prices in the currency of the visitor's country and shares the live price list. */
+export function RegionProvider({ children, catalog, rates }: { children: ReactNode; catalog: CatalogItem[]; rates: Record<string, number> }) {
+  const [country, setCountry] = useState<string>();
 
   useEffect(() => {
-    let saved: string | null = null;
-    try { saved = localStorage.getItem(STORE_KEY); } catch { /* storage blocked */ }
-    const tz = Intl.DateTimeFormat().resolvedOptions().timeZone;
-    setRegionState(saved === 'pk' || saved === 'global' ? saved : tz === 'Asia/Karachi' ? 'pk' : 'global');
+    let on = true;
+    detectCountry().then(c => { if (on) setCountry(c); });
+    return () => { on = false; };
   }, []);
 
-  useEffect(() => { document.documentElement.dataset.region = region; }, [region]);
+  const value = useMemo<Ctx>(() => {
+    const base = currencyFor(country ?? 'US');
+    const currency = { ...base, rate: rates[base.code] ?? base.rate };
+    return { region: currency.code === 'PKR' ? 'pk' : 'global', currency, catalog: localCatalog(catalog, currency) };
+  }, [country, catalog, rates]);
 
-  const setRegion = useCallback((r: Region) => {
-    setRegionState(r);
-    try { localStorage.setItem(STORE_KEY, r); } catch { /* storage blocked */ }
-  }, []);
+  // Prices stay invisible (their space is kept) until the country is known, so USD never flashes first.
+  useEffect(() => { if (country) document.documentElement.dataset.currency = value.currency.code; }, [country, value]);
 
-  const value = useMemo(() => ({ region, setRegion, catalog }), [region, setRegion, catalog]);
   return <RegionContext.Provider value={value}>{children}</RegionContext.Provider>;
 }
 
@@ -45,16 +63,21 @@ export function usePriceText() {
   };
 }
 
-export function RegionSwitch({ className = '' }: { className?: string }) {
-  const { region, setRegion } = useRegion();
+/** What a package includes, as bullets, with any amounts in the visitor's currency. */
+export function Includes({ id }: { id: string }) {
+  const c = useItem(id);
+  return <ul>{includesList(c?.includes ?? '').map(x => <li key={x}>{x}</li>)}</ul>;
+}
+
+/** Tells the visitor which currency they see and, for converted prices, that they are approximate. */
+export function CurrencyNote() {
+  const { currency } = useRegion();
+  const converted = currency.code !== 'USD' && currency.code !== 'PKR';
   return (
-    <div className={`region ${className}`} role="group" aria-label="Pricing region">
-      {(['global', 'pk'] as const).map(r => (
-        <button key={r} type="button" className={region === r ? 'is-on' : ''} aria-pressed={region === r} onClick={() => setRegion(r)}>
-          {r === 'global' ? 'Global' : 'PK'}
-        </button>
-      ))}
-    </div>
+    <p className="pr-currency price reveal-up">
+      <span className="mono">Prices in {currency.code}</span>
+      {converted && <span>Converted from USD and rounded. Your exact price is confirmed in the written proposal.</span>}
+    </p>
   );
 }
 

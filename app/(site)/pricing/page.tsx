@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
-import { Price, RegionSwitch } from '@/components/Region';
+import { CurrencyNote, Includes, Price } from '@/components/Region';
 import { PageHero, PageShell } from '@/components/site/PageShell';
-import { groups, includesList } from '@/lib/catalog';
+import { groups } from '@/lib/catalog';
 import { getCatalog, getServices } from '@/lib/data';
 import { pageMetadata } from '@/lib/seo';
 import { site } from '@/lib/site';
@@ -33,8 +33,8 @@ export default async function PricingPage() {
   return (
     <PageShell path="/pricing" className="pg pg--pricing">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(schema).replace(/</g, '\\u003c') }} />
-      <PageHero crumb="Pricing" eyebrow="Transparent pricing" title="Clear prices." accent="No surprises." sub="Every package shows what is included and how long it takes. Switch between Global (USD) and Pakistan (PKR) pricing.">
-        <div className="pr-switch reveal-up"><span className="mono">Show prices for</span><RegionSwitch /></div>
+      <PageHero crumb="Pricing" eyebrow="Transparent pricing" title="Clear prices." accent="No surprises." sub="Every package shows what is included and how long it takes. Prices are shown in your local currency.">
+        <CurrencyNote />
       </PageHero>
 
       <nav className="pr-tabs" aria-label="Price groups">
@@ -55,7 +55,7 @@ export default async function PricingPage() {
                   <h3>{c.name}</h3>
                   <b className="pr-card__price"><Price id={c.id} /></b>
                   <p className="pr-card__time mono">{c.timeline}</p>
-                  <ul>{includesList(c.includes).map(x => <li key={x}>{x}</li>)}</ul>
+                  <Includes id={c.id} />
                   <div className="pr-card__cta">
                     <a href="/free-store-audit" className="btn btn--small">Get a quote</a>
                     {page && <a href={`/${page}`} className="pr-card__more">Details →</a>}

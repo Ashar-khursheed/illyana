@@ -1,10 +1,10 @@
 import { getCatalog, getServices, getSettings } from '@/lib/data';
-import { CatalogItem, includesList } from '@/lib/catalog';
+import { CatalogItem } from '@/lib/catalog';
 import { stats } from '@/lib/content';
 import type { Landing } from '@/lib/landing-types';
 import { site } from '@/lib/site';
 import { ContactForm } from '../ContactForm';
-import { Price } from '../Region';
+import { Includes, Price } from '../Region';
 import { PageShell } from '../site/PageShell';
 import { HeroVisual, Showcase } from './Showcases';
 
@@ -230,7 +230,7 @@ export async function LandingPage({ l }: { l: Landing }) {
               <p className="lp-pack__for">{p.for}</p>
               <b className="lp-pack__price"><Price id={p.id} /></b>
               <p className="lp-pack__time mono">{p.item.timeline}</p>
-              <ul>{includesList(p.item.includes).map(x => <li key={x}>{x}</li>)}</ul>
+              <Includes id={p.id} />
               <a href="#contact" className={`btn btn--wide${p.highlight ? '' : ' btn--ghost'}`}>Choose this package</a>
             </article>
           ))}

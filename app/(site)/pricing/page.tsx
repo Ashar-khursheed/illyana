@@ -57,7 +57,7 @@ export default async function PricingPage() {
                   <p className="pr-card__time mono">{c.timeline}</p>
                   <Includes id={c.id} />
                   <div className="pr-card__cta">
-                    <a href="/free-store-audit" className="btn btn--small">Get a quote</a>
+                    <a href="/contact#contact" className="btn btn--small">Get a quote</a>
                     {page && <a href={`/${page}`} className="pr-card__more">Details →</a>}
                   </div>
                 </article>

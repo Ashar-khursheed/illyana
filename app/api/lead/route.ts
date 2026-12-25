@@ -2,7 +2,7 @@ import { escapeHtml, notifyTeam, rateLimited, saveLead } from '@/lib/mail';
 
 export const runtime = 'nodejs';
 
-const FIELDS = ['name', 'email', 'phone', 'company', 'website', 'country', 'platform', 'sales', 'budget', 'goal', 'needs', 'message', 'consent', 'source', 'campaign'] as const;
+const FIELDS = ['name', 'email', 'phone', 'company', 'website', 'country', 'platform', 'sales', 'budget', 'goal', 'needs', 'message', 'consent', 'source', 'came from', 'campaign'] as const;
 const clean = (v: unknown, max = 2000) => String(v ?? '').trim().slice(0, max);
 
 /** Contact and free-audit forms: saved to Admin → Leads and emailed to the team. */

@@ -33,10 +33,16 @@ export function ContactForm({ source = 'Home page', kind = 'contact', preselect 
   const [state, setState] = useState<'idle' | 'sending' | 'sent' | 'error'>('idle');
   // Ad attribution: keep utm_* / gclid / fbclid so every lead shows which campaign it came from.
   const [campaign, setCampaign] = useState('');
+  // The page the visitor was on before this one, e.g. /pricing for its "Get a quote" buttons.
+  const [cameFrom, setCameFrom] = useState('');
   useEffect(() => {
     const q = new URLSearchParams(location.search);
     setCampaign(['utm_source', 'utm_medium', 'utm_campaign', 'utm_term', 'utm_content', 'gclid', 'fbclid']
       .filter(k => q.get(k)).map(k => `${k}=${q.get(k)}`).join(' · '));
+    if (document.referrer) {
+      const from = new URL(document.referrer);
+      setCameFrom(from.host === location.host ? from.pathname : from.host);
+    }
   }, []);
 
   const onSubmit = async (e: FormEvent<HTMLFormElement>) => {
@@ -50,7 +56,7 @@ export function ContactForm({ source = 'Home page', kind = 'contact', preselect 
     if (Object.values(errors).some(Boolean)) return;
 
     const payload = {
-      kind, source, campaign, hp: get('hp'),
+      kind, source, 'came from': cameFrom, campaign, hp: get('hp'),
       name: get('name'), email: get('email'), phone: get('phone'), company: get('company'),
       website: get('website'), country: get('country'), platform: get('platform'), sales: get('sales'),
       budget: get('budget'), goal: get('goal'), needs: d.getAll('need').join(', '), message: get('message'),

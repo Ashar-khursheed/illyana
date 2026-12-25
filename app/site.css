@@ -116,6 +116,7 @@
 .svc-card:hover .svc-card__arrow { transform: translateX(4px) rotate(-45deg); }
 
 /* pricing */
+.nf-links { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 28px; }
 .pr-currency { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; margin-top: 28px; font-size: 14px; color: var(--muted); }
 .pr-currency .mono { padding: 8px 14px; border-radius: 99px; background: var(--bg-2); border: 1px solid var(--line); color: var(--ink); }
 .pr-tabs { position: sticky; top: 72px; z-index: 20; display: flex; gap: 8px; overflow-x: auto; padding: 12px var(--gutter); background: rgba(244,243,238,.86); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); border-block: 1px solid var(--line); scrollbar-width: none; }

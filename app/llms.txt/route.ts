@@ -24,7 +24,7 @@ ${serviceMenu(services).map(g => `### ${g.name} — ${g.tagline}\n${g.items.map(
 ## Pricing (starting prices; Global in USD, Pakistan in PKR)
 ${groups.map(g => `### ${g.name} (${g.billing})\n${catalog.filter(c => c.group === g.id).map(c => `- ${c.name}: ${priceText(c, 'global')} | ${priceText(c, 'pk')} — ${c.includes}. Timeline: ${c.timeline}.`).join('\n')}`).join('\n\n')}
 
-Payment terms: 50% advance for projects, balance by milestones and in full before go-live. Monthly services are billed in advance with a 3-month minimum, then 30 days notice. Prices exclude taxes, third-party costs and ad spend.
+Payment terms: 50% advance for projects, balance by milestones and in full before go-live. Monthly services are billed in advance, month-to-month with no lock-in: cancel with 30 days’ written notice. Prices exclude taxes, third-party costs and ad spend.
 
 ## How we work
 ${home.steps.map(s => `- ${s.when} — ${s.title}: ${s.body}`).join('\n')}

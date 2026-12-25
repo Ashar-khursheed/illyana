@@ -3,7 +3,7 @@ import { notFound } from 'next/navigation';
 import { PageShell } from '@/components/site/PageShell';
 import { getPost, getPublishedPosts } from '@/lib/data';
 import { headings, readingMinutes, renderMarkdown, withHeadingIds } from '@/lib/markdown';
-import { pageMetadata } from '@/lib/seo';
+import { NOT_FOUND_META, pageMetadata } from '@/lib/seo';
 import { site } from '@/lib/site';
 import { pkDate } from '@/lib/time';
 import { metaFor } from '@/lib/meta';
@@ -19,7 +19,7 @@ export async function generateStaticParams() {
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const p = await getPost((await params).slug);
-  if (!p) return {};
+  if (!p) return NOT_FOUND_META;
   const built = metaFor(`/blog/${p.slug}`);
   const meta = await pageMetadata(`/blog/${p.slug}`, { title: p.seoTitle || built?.title || p.title, description: p.seoDescription || built?.description || p.excerpt, image: p.coverUrl || undefined, type: 'article' });
   return { ...meta, openGraph: { ...meta.openGraph, type: 'article', publishedTime: p.publishedAt ?? undefined, modifiedTime: p.updatedAt, tags: p.tags } };

@@ -1,12 +1,25 @@
 'use client';
 
 import { useEffect, useRef } from 'react';
+import { onDesktop } from '@/lib/motion';
 
-/** Interactive dot grid behind the hero: dots ripple and push away from the pointer. */
+/** The same grid at rest, with no loop or listeners. */
+function drawStill(canvas: HTMLCanvasElement) {
+  const ctx = canvas.getContext('2d')!;
+  const { clientWidth: w, clientHeight: h } = canvas.parentElement!;
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  canvas.width = w * dpr; canvas.height = h * dpr;
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.fillStyle = 'rgba(14,14,16,.16)';
+  for (let y = 14; y < h; y += 28)
+    for (let x = 14; x < w; x += 28) { ctx.beginPath(); ctx.arc(x, y, 1.1, 0, Math.PI * 2); ctx.fill(); }
+}
+
+/** Dot grid behind the hero. On desktop the dots ripple and push away from the pointer; on phones they are drawn once. */
 export function HeroField() {
   const ref = useRef<HTMLCanvasElement>(null);
 
-  useEffect(() => {
+  useEffect(() => onDesktop(() => {
     const canvas = ref.current!;
     const ctx = canvas.getContext('2d')!;
     const hero = canvas.parentElement!;
@@ -77,7 +90,7 @@ export function HeroField() {
       hero.removeEventListener('pointerleave', onLeave);
       window.removeEventListener('resize', resize);
     };
-  }, []);
+  }, () => drawStill(ref.current!)), []);
 
   return <canvas ref={ref} className="hero__field" aria-hidden="true" />;
 }

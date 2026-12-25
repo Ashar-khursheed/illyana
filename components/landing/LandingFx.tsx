@@ -4,10 +4,11 @@ import { useEffect } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import Lenis from 'lenis';
+import { onDesktop } from '@/lib/motion';
 
-/** Lightweight motion for landing pages: smooth scroll, hero intro, scroll reveals, plan rail, magnetic CTAs. */
+/** Desktop only. Lightweight motion for inner pages: smooth scroll, hero intro, scroll reveals, plan rail, magnetic CTAs. */
 export function LandingFx() {
-  useEffect(() => {
+  useEffect(() => onDesktop(() => {
     gsap.registerPlugin(ScrollTrigger);
     const root = document.documentElement;
     document.body.classList.remove('is-loading');
@@ -38,10 +39,13 @@ export function LandingFx() {
         onEnter: batch => gsap.to(batch, { opacity: 1, y: 0, duration: 1.1, stagger: .07, ease: 'expo.out', overwrite: true }),
       });
 
-      gsap.to('.lp-rail i', {
-        scaleY: 1, ease: 'none',
-        scrollTrigger: { trigger: '.lp-phases', start: 'top 70%', end: 'bottom 60%', scrub: true },
-      });
+      // Only service pages have the plan rail.
+      if (document.querySelector('.lp-phases .lp-rail i')) {
+        gsap.to('.lp-rail i', {
+          scaleY: 1, ease: 'none',
+          scrollTrigger: { trigger: '.lp-phases', start: 'top 70%', end: 'bottom 60%', scrub: true },
+        });
+      }
 
       if (window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
         document.querySelectorAll<HTMLElement>('[data-magnetic]').forEach(el => {
@@ -66,7 +70,7 @@ export function LandingFx() {
       cancelAnimationFrame(raf);
       lenis.destroy();
     };
-  }, []);
+  }), []);
 
   return null;
 }

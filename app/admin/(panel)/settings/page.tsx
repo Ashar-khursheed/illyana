@@ -74,7 +74,7 @@ export default async function SettingsAdmin() {
           </div>
           <form action={loadBuiltInAction} className="ad-mini">
             <p className="ad-h3">Load latest built-in content</p>
-            <p className="ad-muted">Replaces all built-in service pages, the home page and the portfolio with the newest copy from the website code. It also applies wording updates to the legal pages. Prices, blog posts, settings and services you added yourself are not touched. Your edits to built-in pages will be overwritten.</p>
+            <p className="ad-muted">Replaces all built-in service pages, the home page and the portfolio with the newest copy from the website code. It also applies the latest wording updates to the legal pages and the USD price change for Mobile App and Web App. Other prices, blog posts, settings and services you added yourself are not touched. Your edits to built-in pages will be overwritten.</p>
             <ConfirmButton className="ad-btn ad-btn--ghost">Load latest content</ConfirmButton>
           </form>
         </div>

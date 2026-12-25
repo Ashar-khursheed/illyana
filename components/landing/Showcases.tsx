@@ -4,6 +4,7 @@ import { ReactNode, RefObject, useEffect, useRef } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import type { Landing, Variant } from '@/lib/landing-types';
+import { onDesktop } from '@/lib/motion';
 import { PriceFrom } from '../Region';
 
 type SceneCopy = Landing['scene'];
@@ -20,25 +21,31 @@ function SceneHead({ copy }: { copy: SceneCopy }) {
 
 /**
  * Category-specific visuals for landing pages. Each variant gets its own hero visual (looping CSS motion)
- * and its own scroll scene (GSAP ScrollTrigger, pinned on desktop, simplified on mobile).
+ * and its own scroll scene (GSAP ScrollTrigger, pinned) on desktop.
+ * Phones and tablets show the finished picture without motion (app/still.css).
  */
 
 type Scene = (mm: gsap.MatchMedia, el: HTMLElement) => void;
 
-function useScene(ref: RefObject<HTMLElement | null>, scene: Scene) {
-  useEffect(() => {
+/** `finals`: the numbers a scene counts up to, shown straight away where nothing animates. */
+function useScene(ref: RefObject<HTMLElement | null>, scene: Scene, finals: Record<string, string> = {}) {
+  useEffect(() => onDesktop(() => {
     const el = ref.current;
     if (!el || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     gsap.registerPlugin(ScrollTrigger);
     const mm = gsap.matchMedia();
     const ctx = gsap.context(() => scene(mm, el), el);
     return () => { mm.revert(); ctx.revert(); };
+  }, () => {
+    for (const [selector, text] of Object.entries(finals)) {
+      const target = ref.current?.querySelector(selector);
+      if (target) target.textContent = text;
+    }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  }), []);
 }
 
 const DESKTOP = '(min-width: 901px)';
-const MOBILE = '(max-width: 900px)';
 
 /** Animates a number inside `el` between two values as the timeline plays. */
 const counter = (el: Element | null, from: number, to: number, duration = 1, fmt: (n: number) => string = n => Math.round(n).toLocaleString('en-US')) => {
@@ -238,11 +245,6 @@ function LaptopShowcase({ copy }: { copy: SceneCopy }) {
         .to('.lt-cursor', { scale: .78, duration: .12, yoyo: true, repeat: 1 }, 3.85)
         .fromTo('.lt-final', { boxShadow: '0 0 0 0 rgba(14,124,90,0)' }, { boxShadow: '0 0 0 10px rgba(14,124,90,.25)', duration: .3 }, 3.9);
     });
-    mm.add(MOBILE, () => {
-      gsap.fromTo('.lt-lid', { rotateX: -80 }, { rotateX: 0, duration: 1.4, ease: 'expo.out', scrollTrigger: { trigger: el, start: 'top 75%' } });
-      gsap.to(page, { y: () => -dist(), duration: 9, ease: 'sine.inOut', repeat: -1, yoyo: true, delay: 1 });
-      gsap.fromTo('.lt-callout', { opacity: 0, y: 20 }, { opacity: 1, y: 0, stagger: .15, scrollTrigger: { trigger: '.lt-callouts', start: 'top 85%' } });
-    });
   });
 
   return (
@@ -303,13 +305,6 @@ function PhoneShowcase({ copy }: { copy: SceneCopy }) {
         .to('.pp-step-2', { opacity: .25, duration: .2 }, 2.6)
         .fromTo('.pp-step-3', { opacity: .25 }, { opacity: 1, duration: .2 }, 2.6);
     });
-    mm.add(MOBILE, () => {
-      gsap.timeline({ repeat: -1, repeatDelay: 1.2, defaults: { duration: .7, ease: 'power3.inOut' } })
-        .to('.pp-main .pp-s2', { yPercent: -100 }, 1.5)
-        .to('.pp-main .pp-s3', { yPercent: -100 }, 3.5)
-        .to(['.pp-main .pp-s2', '.pp-main .pp-s3'], { yPercent: 0 }, 5.5);
-      gsap.fromTo('.pp-toast', { opacity: 0, y: 16 }, { opacity: 1, y: 0, stagger: .2, scrollTrigger: { trigger: '.pp-stage', start: 'top 70%' } });
-    });
   });
 
   return (
@@ -360,7 +355,6 @@ function BrandShowcase({ copy }: { copy: SceneCopy }) {
       .to('.bs-step-2', { opacity: .25, duration: .1 }, 2.2)
       .to('.bs-step-3', { opacity: 1, duration: .1 }, 2.2);
     mm.add(DESKTOP, () => { build(gsap.timeline({ scrollTrigger: { trigger: '.sc-pin', start: 'top top', end: '+=230%', scrub: 1, pin: true, invalidateOnRefresh: true } })); });
-    mm.add(MOBILE, () => { build(gsap.timeline({ scrollTrigger: { trigger: '.bs-stage', start: 'top 70%' }, defaults: { ease: 'expo.out' } })); });
   });
 
   return (
@@ -412,8 +406,7 @@ function DashboardShowcase({ copy }: { copy: SceneCopy }) {
       return tl;
     };
     mm.add(DESKTOP, () => { build(gsap.timeline({ scrollTrigger: { trigger: '.sc-pin', start: 'top top', end: '+=160%', scrub: 1, pin: true } })); });
-    mm.add(MOBILE, () => { build(gsap.timeline({ scrollTrigger: { trigger: el, start: 'top 70%', end: 'bottom 70%', scrub: 1 } })); });
-  });
+  }, { '.db-leads': '184', '.db-cpl': '$18', '.db-roas': '4.6x', '.db-organic': '12,400' });
 
   return (
     <section ref={ref} className="sc sc-dash" aria-label="Marketing dashboard preview">
@@ -476,8 +469,7 @@ function StoreShowcase({ copy }: { copy: SceneCopy }) {
       return tl;
     };
     mm.add(DESKTOP, () => { build(gsap.timeline({ scrollTrigger: { trigger: '.sc-pin', start: 'top top', end: '+=220%', scrub: 1, pin: true, invalidateOnRefresh: true } })); });
-    mm.add(MOBILE, () => { build(gsap.timeline({ scrollTrigger: { trigger: el, start: 'top 60%', end: 'bottom 80%', scrub: 1, invalidateOnRefresh: true } })); });
-  });
+  }, { '.st-count': '4', '.st-rev': '$417' });
 
   const products = [
     { e: '👟', n: 'Runner Pro', p: 89, c: '#F1EDE4' },
@@ -541,8 +533,7 @@ function AiShowcase({ copy }: { copy: SceneCopy }) {
       return tl;
     };
     mm.add(DESKTOP, () => { build(gsap.timeline({ scrollTrigger: { trigger: '.sc-pin', start: 'top top', end: '+=180%', scrub: 1, pin: true } })); });
-    mm.add(MOBILE, () => { build(gsap.timeline({ scrollTrigger: { trigger: '.ai-stage', start: 'top 75%' }, defaults: { ease: 'power2.out' } })); });
-  });
+  }, { '.ai-hours': '42', '.ai-msgs': '1,240' });
   const wire = (x1: number, y1: number, x2: number, y2: number) => `M${x1} ${y1} C ${(x1 + x2) / 2} ${y1}, ${(x1 + x2) / 2} ${y2}, ${x2} ${y2}`;
   return (
     <section ref={ref} className="sc sc-ai" aria-label="AI automation preview">

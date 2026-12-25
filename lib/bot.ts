@@ -191,12 +191,12 @@ export function reply(input: string, ctx: BotContext, env: BotEnv): BotReply {
       return { text: 'Fair question. These come straight from our published [Terms of Service](/terms-of-service):', card: { type: 'guarantees' }, chips: [CHIPS.payment, CHIPS.estimate, CHIPS.human] };
     case 'refund':
       return {
-        text: 'Our refund policy is simple:\n- Cancel before work starts: advance refunded minus 10% admin cost\n- After work starts: unused advance above work done is refunded\n- Monthly services: paid months are non-refundable; after the initial three months, cancel with 30 days’ written notice\n[Read the full policy →](/refund-and-cancellation-policy)',
+        text: 'Our refund policy is simple:\n- Cancel before work starts: advance refunded minus 10% admin cost\n- After work starts: unused advance above work done is refunded\n- Monthly services: paid months are non-refundable; cancel at any time with 30 days’ written notice\n[Read the full policy →](/refund-and-cancellation-policy)',
         chips: [CHIPS.payment, CHIPS.human],
       };
     case 'payment':
       return {
-        text: 'Payments are simple:\n- Projects: **50% advance**, the rest by milestones and in full before go-live\n- Monthly services: billed in advance, **initial three-month commitment**, then month-to-month (30 days’ written notice)\n- Bank transfer, approved wallets, Payoneer or Wise — in USD, GBP, AED or PKR',
+        text: 'Payments are simple:\n- Projects: **50% advance**, the rest by milestones and in full before go-live\n- Monthly services: billed in advance, **month-to-month with no lock-in** (30 days’ written notice to cancel)\n- Bank transfer, approved wallets, Payoneer or Wise — in USD, GBP, AED or PKR',
         chips: [CHIPS.estimate, CHIPS.trust, CHIPS.human],
       };
     case 'services':

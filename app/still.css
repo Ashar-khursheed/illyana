@@ -1,0 +1,57 @@
+/* ================= Phones, tablets and narrow windows: no animation =================
+   Same query as lib/motion.ts, which also keeps GSAP, smooth scroll and the canvas loop off.
+   Everything is shown in its finished state. Desktop is not affected. */
+@media (max-width: 1023px), (pointer: coarse) {
+  *, *::before, *::after { animation: none !important; backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }
+  html { scroll-padding-top: 80px; }
+
+  /* Revealed on scroll on desktop */
+  .js [data-reveal], .js .reveal-up { opacity: 1 !important; transform: none !important; }
+  .js .manifesto__text .w, .js .step { opacity: 1; }
+  .loader, .cursor, .spine, .services__progress { display: none !important; }
+  .char, .statement__line, .services__track, .st-fly { will-change: auto; }
+  .method__rail i { transform: none; }
+  .step::before { background: var(--accent); border-color: var(--accent); }
+  .nav { transition: none; }
+
+  /* Prices still wait for the visitor's country; this is a delay, not motion */
+  html.js:not([data-currency]) .price { animation: price-show 1ms 3.5s forwards !important; }
+
+  /* The moving rows can be swiped instead */
+  .marquee, .stack { overflow-x: auto; scrollbar-width: none; }
+  .marquee::-webkit-scrollbar, .stack::-webkit-scrollbar { display: none; }
+
+  /* Solid backgrounds instead of blur */
+  .nav.is-scrolled { background: rgba(244,243,238,.97); }
+  .mega, .ila-panel { background: rgba(250,250,247,.98); }
+  .ila-bubble, .hv-toast, .cc__box { background: rgba(255,255,255,.97); }
+  .pr-tabs { background: rgba(244,243,238,.97); }
+  .cs-jump { background: rgba(255,255,255,.97); }
+  .lt-glow { filter: none; display: none; }
+
+  /* Hero visuals: finished frame */
+  .hv-badge .hv-ring { stroke-dashoffset: 2; }
+  .hv-cycle > :first-child { opacity: 1; }
+  .hv-mkt__line { stroke-dashoffset: 0; }
+  .hv-ai__msgs .m { opacity: 1; }
+  .hv-ai__msgs .typing { display: none; }
+
+  /* Scenes: finished frame */
+  .sc-pin { min-height: 0; }
+  .pp-left, .pp-right { display: none; }
+  .st-cart li, .st-toast, .bs-swatch, .bs-mock { opacity: 1; }
+  .bs-swatch:nth-child(1) { transform: translateX(calc(-2 * min(70px, 16vw))) rotate(-28deg); }
+  .bs-swatch:nth-child(2) { transform: translateX(calc(-1 * min(70px, 16vw))) rotate(-14deg); }
+  .bs-swatch:nth-child(4) { transform: translateX(min(70px, 16vw)) rotate(14deg); }
+  .bs-swatch:nth-child(5) { transform: translateX(calc(2 * min(70px, 16vw))) rotate(28deg); }
+  .bs-mock:nth-child(1) { transform: translate(calc(-1 * min(230px, 30vw)), 30px) rotate(-8deg); }
+  .bs-mock:nth-child(2) { transform: translateY(-10px); }
+  .bs-mock:nth-child(3) { transform: translate(min(230px, 30vw), 30px) rotate(8deg); }
+}
+
+/* Larger tablets: the four service cards sit in a grid (desktop scrolls them sideways) */
+@media (min-width: 901px) and (max-width: 1023px), (min-width: 901px) and (pointer: coarse) {
+  .services__pin { min-height: 0; overflow: visible; }
+  .services__track { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); width: auto; }
+  .services__track .card { width: auto; }
+}

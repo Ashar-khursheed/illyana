@@ -14,7 +14,7 @@ const pad = (n: number) => String(n).padStart(2, '0');
 const MONTHLY_STATS = [
   { value: 100, unit: '%', label: 'Ad accounts, pages and data stay in your name' },
   { value: 7, unit: 'd', label: 'A report every week, straight from the platforms' },
-  { value: 30, unit: 'd', label: 'Written notice to cancel, after the initial three-month commitment' },
+  { value: 30, unit: 'd', label: 'Written notice to cancel. Month-to-month, no lock-in' },
   { value: 4, unit: 'h', label: 'Target first response on business days' },
 ];
 

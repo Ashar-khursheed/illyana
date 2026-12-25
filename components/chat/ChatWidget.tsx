@@ -5,6 +5,7 @@ import { BOT_NAME, ESTIMATOR_IDS, estimate, estimatorAddons } from '@/lib/knowle
 import { BotContext, BotReply, Card, CHIPS, reply, SERVICE_PAGE, WELCOME } from '@/lib/bot';
 import { bareFrom, groups, money, priceText } from '@/lib/catalog';
 import { pillars, stats, steps } from '@/lib/content';
+import { isStill } from '@/lib/motion';
 import { useRegion } from '../Region';
 import { Mascot } from './Mascot';
 
@@ -51,6 +52,7 @@ function Reveal({ text, onDone }: { text: string; onDone: () => void }) {
   const [n, setN] = useState(0);
   useEffect(() => {
     if (n >= words.length) { onDone(); return; }
+    if (isStill()) { setN(words.length); return; }
     const t = setTimeout(() => setN(v => Math.min(words.length, v + 2)), 22);
     return () => clearTimeout(t);
   }, [n, words.length, onDone]);
@@ -254,6 +256,7 @@ export function ChatWidget() {
   useEffect(() => {
     if (bubble < 0 || open || bubbleClosed) return;
     const line = BUBBLE_LINES[bubble % BUBBLE_LINES.length];
+    if (isStill()) { setBubbleText(line); return; }
     let i = 0;
     setBubbleText('');
     const typer = setInterval(() => { i++; setBubbleText(line.slice(0, i)); if (i >= line.length) clearInterval(typer); }, 38);
@@ -269,7 +272,7 @@ export function ChatWidget() {
 
   // ---- auto-scroll ----
   const scrollDown = useCallback(() => {
-    requestAnimationFrame(() => scroller.current?.scrollTo({ top: scroller.current.scrollHeight, behavior: 'smooth' }));
+    requestAnimationFrame(() => scroller.current?.scrollTo({ top: scroller.current.scrollHeight, behavior: isStill() ? 'auto' : 'smooth' }));
   }, []);
   useEffect(scrollDown, [messages.length, typing, ending, ended, scrollDown]);
 

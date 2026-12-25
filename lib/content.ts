@@ -39,7 +39,7 @@ export const pillars = [
   { title: 'No passwords shared', body: 'We work through partner and collaborator access wherever platforms allow it — you can remove it any time.' },
   { title: 'People check AI work', body: 'We use AI to move faster, but a person on our team reviews every client deliverable before it ships.' },
   { title: 'Honest reporting', body: 'Reports come straight from Google, Meta and Shopify. We never promise rankings or ROAS we cannot control.' },
-  { title: 'Fair cancellation', body: 'Monthly services have an initial three-month commitment. After that, services continue month-to-month and can be cancelled with 30 days’ written notice. Our refund policy is publicly available.' },
+  { title: 'Fair cancellation', body: 'Monthly services are month-to-month with no lock-in and can be cancelled with 30 days’ written notice. Our refund policy is publicly available.' },
 ];
 
 export const future = [
@@ -67,7 +67,7 @@ export const faqs = [
   { q: 'How long does it take to build a website or store?', a: 'A landing page takes 2–4 working days, a business website 5–7 working days, a Shopify starter store 7–10 working days and a growth store 10–15 working days.' },
   { q: 'Do you manage Shopify stores and marketplaces like Daraz and Amazon?', a: `Yes. Store management starts at ${bothPrices('store-starter')}, and marketplace management for Daraz, Amazon or eBay starts at ${bothPrices('marketplace')}.` },
   { q: 'Can you build an AI or WhatsApp chatbot for my business?', a: `Yes. WhatsApp and website AI chatbots start at ${bothPrices('chatbot')} and handle FAQs, order status, lead capture and human handover.` },
-  { q: 'How do payments work?', a: 'Projects start with a 50% advance; the balance is paid by milestones and in full before go-live. Monthly services are billed in advance with an initial three-month commitment, then continue month-to-month (30 days’ written notice to cancel).' },
+  { q: 'How do payments work?', a: 'Projects start with a 50% advance; the balance is paid by milestones and in full before go-live. Monthly services are billed in advance, month-to-month with no lock-in (30 days’ written notice to cancel).' },
   { q: 'Who owns the website, store and ad accounts?', a: 'You do. Ad accounts, pixels, domains and stores stay in your name, and the final deliverables made for you become yours on full payment.' },
   { q: 'Do you guarantee rankings or sales?', a: 'No honest company can. Results depend on your market, budget, product and platforms. We guarantee the work, the process and transparent reporting.' },
   { q: 'Do you work with international clients?', a: 'Yes. We are remote-first and serve clients worldwide, with at least 4 hours of overlap with UK, US East Coast and Gulf business days. We bill in USD, GBP, AED or local currency.' },
@@ -87,7 +87,7 @@ export const partnership = {
   result: 'A business we grow together',
   models: [
     { tag: 'Project', title: 'Fixed price', body: 'A clear scope, timeline and price agreed in writing before work starts. 50% to start, the rest by milestones.' },
-    { tag: 'Monthly retainer', title: 'Ongoing growth and operations', body: 'Marketing, store management and ongoing support, billed monthly in advance with an initial three-month commitment. After the initial term, continue month-to-month or cancel with 30 days’ written notice.' },
+    { tag: 'Monthly retainer', title: 'Ongoing growth and operations', body: 'Marketing, store management and ongoing support, billed monthly in advance. Month-to-month, no lock-in: cancel with 30 days’ written notice.' },
     { tag: 'Dedicated team', title: 'Your own trained specialists', body: 'Specialists from our team who work only on your business, managed and quality-checked by us.' },
     { tag: 'Revenue share', title: 'Selected projects', body: 'For selected projects we reduce the upfront cost in exchange for a share of the revenue. We only win when you do.' },
   ],

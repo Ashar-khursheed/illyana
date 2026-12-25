@@ -4,13 +4,14 @@ import { useEffect } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import Lenis from 'lenis';
+import { onDesktop } from '@/lib/motion';
 
 let lenisInstance: Lenis | null = null;
 export const getLenis = () => lenisInstance;
 
-/** Runs every page-level animation: loader, smooth scroll, scroll scenes, cursor and magnetic hovers. */
+/** Desktop only. Runs every page-level animation: loader, smooth scroll, scroll scenes, cursor and magnetic hovers. */
 export function Experience() {
-  useEffect(() => {
+  useEffect(() => onDesktop(() => {
     gsap.registerPlugin(ScrollTrigger);
     const root = document.documentElement;
     const body = document.body;
@@ -162,9 +163,6 @@ export function Experience() {
         });
         gsap.from('.card', { y: 80, opacity: 0, stagger: .08, duration: 1.2, ease: 'expo.out', scrollTrigger: { trigger: '.services', start: 'top 70%' } });
       });
-      mm.add('(max-width: 900px)', () => {
-        $$('.card').forEach(c => gsap.from(c, { y: 60, opacity: 0, duration: 1, ease: 'expo.out', scrollTrigger: { trigger: c, start: 'top 90%' } }));
-      });
 
       // ---------- Method rail ----------
       gsap.to('.method__rail i', {
@@ -181,6 +179,7 @@ export function Experience() {
       $$('[data-count]').forEach(el => {
         const o = { v: 0 };
         el.textContent = '0';
+        cleanups.push(() => { el.textContent = el.dataset.count ?? ''; });
         ScrollTrigger.create({
           trigger: el, start: 'top 90%', once: true,
           onEnter: () => gsap.to(o, { v: Number(el.dataset.count), duration: 2, ease: 'power3.out', onUpdate: () => { el.textContent = String(Math.round(o.v)); } }),
@@ -274,7 +273,7 @@ export function Experience() {
       lenis.destroy();
       lenisInstance = null;
     };
-  }, []);
+  }), []);
 
   return null;
 }

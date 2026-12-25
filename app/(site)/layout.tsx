@@ -2,6 +2,7 @@ import '../chat.css';
 import '../landing.css';
 import '../showcase.css';
 import '../site.css';
+import '../still.css';
 import { RegionProvider } from '@/components/Region';
 import { CookieConsent } from '@/components/consent/CookieConsent';
 import { ScriptManager } from '@/components/consent/ScriptManager';

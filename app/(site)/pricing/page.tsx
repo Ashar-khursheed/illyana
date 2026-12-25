@@ -16,7 +16,7 @@ export function generateMetadata(): Promise<Metadata> {
 const NOTES = [
   'Prices are starting prices for guidance. Your exact fixed price is confirmed in a written proposal, valid for 30 days.',
   'Projects start with a 50% advance; the balance is paid by milestones and in full before go-live.',
-  'Monthly services are billed in advance with a 3-month minimum, then 30 days notice.',
+  'Monthly services are billed in advance, month-to-month with no lock-in: cancel with 30 days’ written notice.',
   'Prices exclude taxes, third-party costs (apps, themes, domains, hosting) and advertising spend unless stated.',
 ];
 

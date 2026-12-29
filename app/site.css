@@ -514,3 +514,8 @@ html.js:not([data-currency]) .price { opacity: 0; animation: price-show .2s 3.5s
 
 /* Read by screen readers and search engines, not shown */
 .sr-only { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+/* Offer and country pages */
+.fp-cards { margin-top: 28px; }
+.fp-cards .lp-pain h3 { margin-top: 0; }
+.tlink { color: var(--accent); text-decoration: underline; text-underline-offset: 4px; }

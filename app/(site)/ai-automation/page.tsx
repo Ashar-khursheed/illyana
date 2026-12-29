@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import { HeroVisual, Showcase } from '@/components/landing/Showcases';
 import { PageShell } from '@/components/site/PageShell';
+import { AI_PLANS } from '@/lib/focus-pages';
 import { pageMetadata } from '@/lib/seo';
 import { site } from '@/lib/site';
 import { PAGE_META } from '@/lib/meta';
@@ -63,6 +64,7 @@ export default function AiAutomationPage() {
             <a href="/business-automation#contact" className="btn" data-magnetic>Book a free automation review <span className="arrow">→</span></a>
             <a href="#services" className="btn btn--ghost" data-magnetic>See what we automate</a>
           </div>
+          <p className="lp-sub reveal-up"><a href={`/${AI_PLANS}`} className="tlink">Pay monthly or one time: see how it works →</a></p>
           <p className="ai-proof mono reveal-up">We built an AI content pipeline that writes and checks product content for large product catalogs.</p>
         </div>
         <HeroVisual variant="ai" />

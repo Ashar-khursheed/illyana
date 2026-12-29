@@ -1,5 +1,6 @@
 import { groups, priceText } from '@/lib/catalog';
 import { getCatalog, getHome, getPublishedPosts, getServices, getSettings } from '@/lib/data';
+import { markets, offers } from '@/lib/focus-pages';
 import { serviceMenu } from '@/lib/landings';
 import { site } from '@/lib/site';
 
@@ -20,6 +21,12 @@ Office: ${settings.address}
 
 ## Services
 ${serviceMenu(services).map(g => `### ${g.name} — ${g.tagline}\n${g.items.map(s => `- [${s.nav}](${site.url}/${s.slug}): ${s.metaDescription}`).join('\n')}`).join('\n\n')}
+
+## Special offers
+${offers.map(o => `- [${o.eyebrow}](${site.url}/${o.slug}): ${o.description}`).join('\n')}
+
+## Countries
+${markets.map(m => `- [${m.nav}](${site.url}/${m.slug}): ${m.description}`).join('\n')}
 
 ## Pricing (starting prices; Global in USD, Pakistan in PKR)
 ${groups.map(g => `### ${g.name} (${g.billing})\n${catalog.filter(c => c.group === g.id).map(c => `- ${c.name}: ${priceText(c, 'global')} | ${priceText(c, 'pk')} — ${c.includes}. Timeline: ${c.timeline}.`).join('\n')}`).join('\n\n')}

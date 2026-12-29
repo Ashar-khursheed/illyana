@@ -1,4 +1,5 @@
 import { getLegalPages, getServices, getSettings } from '@/lib/data';
+import { markets, offers } from '@/lib/focus-pages';
 import { serviceMenu } from '@/lib/landings';
 import { LOCATION_LINE, POSITIONING } from '@/lib/site';
 import { LegalButtons } from './LegalButtons';
@@ -55,6 +56,8 @@ export async function SiteFooter() {
               {g.id === 'automate' && <li><a href="/ai-automation">AI &amp; Automation</a></li>}
               {g.items.map(s => <li key={s.slug}><a href={`/${s.slug}`}>{s.nav}</a></li>)}
             </ul>
+            {g.id === 'operate' && <><p className="mono sf-sub">Offers</p><ul>{offers.map(o => <li key={o.slug}><a href={`/${o.slug}`}>{o.nav}</a></li>)}</ul></>}
+            {g.id === 'automate' && <><p className="mono sf-sub">Where we work</p><ul>{markets.map(m => <li key={m.slug}><a href={`/${m.slug}`}>{m.nav}</a></li>)}</ul></>}
           </nav>
         ))}
         <nav className="sf-col" aria-label="Company">

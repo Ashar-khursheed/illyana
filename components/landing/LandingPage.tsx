@@ -1,6 +1,7 @@
 import { getCatalog, getPublishedPosts, getServices, getSettings } from '@/lib/data';
 import { CatalogItem } from '@/lib/catalog';
 import { stats } from '@/lib/content';
+import { offersFor } from '@/lib/focus-pages';
 import type { Landing } from '@/lib/landing-types';
 import { site } from '@/lib/site';
 import { caseStudies } from '@/lib/work-seed';
@@ -291,7 +292,7 @@ export async function LandingPage({ l }: { l: Landing }) {
           <p className="label mono" data-reveal>One partner, the full 360°</p>
           <h2 className="h2 lp-h2s" data-reveal>Related <em className="serif">services.</em></h2>
           <div className="lp-related__grid">
-            {related.map(r => (
+            {[...related, ...offersFor(l.slug, l.group).map(o => ({ slug: o.slug, nav: o.nav, short: o.short }))].map(r => (
               <a key={r.slug} href={`/${r.slug}`} className="lp-related__card" data-reveal>
                 <b>{r.nav}</b><span>{r.short}</span><i aria-hidden="true">→</i>
               </a>

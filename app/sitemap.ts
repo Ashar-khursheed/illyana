@@ -1,5 +1,6 @@
 import type { MetadataRoute } from 'next';
 import { getLegalPages, getPublishedPosts, getSeoMap, getServiceDates, getServices, getSettings } from '@/lib/data';
+import { focusPages } from '@/lib/focus-pages';
 import { site } from '@/lib/site';
 
 type Freq = NonNullable<MetadataRoute.Sitemap[number]['changeFrequency']>;
@@ -20,6 +21,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { path: '/resources', priority: 0.6, changeFrequency: 'monthly' },
     { path: '/blog', priority: 0.8, changeFrequency: 'weekly' },
     ...services.map(s => ({ path: `/${s.slug}`, priority: 0.9, changeFrequency: 'monthly' as Freq, lastModified: dates[s.slug] ? new Date(dates[s.slug]) : undefined })),
+    ...focusPages.map(p => ({ path: `/${p.slug}`, priority: 0.9, changeFrequency: 'monthly' as Freq })),
     ...posts.map(p => ({ path: `/blog/${p.slug}`, priority: 0.7, changeFrequency: 'monthly' as Freq, lastModified: new Date(p.updatedAt) })),
     ...legal.map(l => ({ path: `/${l.slug}`, priority: 0.3, changeFrequency: 'yearly' as Freq, lastModified: new Date(l.updatedAt) })),
     ...settings.sitemapExtra.filter(Boolean).map(u => ({ path: u, priority: 0.5, changeFrequency: 'monthly' as Freq })),

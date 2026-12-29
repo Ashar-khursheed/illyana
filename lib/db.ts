@@ -36,15 +36,17 @@ export async function query<T = RowDataPacket>(sql: string, params: unknown[] = 
 /** Runs a read for the public site; on any database error returns `fallback` so pages never break. */
 export async function safeRead<T>(read: () => Promise<T>, fallback: T): Promise<T> {
   if (!dbConfigured()) return fallback;
-  try {
-    return await read();
-  } catch (err) {
-    if (!warned) {
-      warned = true;
-      console.warn('[db] falling back to built-in content:', (err as Error).message);
-    }
-    return fallback;
+  let error: unknown;
+  // Shared hosting refuses connections in short bursts (e.g. while a deploy builds many pages at once), so try again before giving up.
+  for (const delay of [0, 500, 1500, 3000]) {
+    if (delay) await new Promise(r => setTimeout(r, delay));
+    try { return await read(); } catch (err) { error = err; }
   }
+  if (!warned) {
+    warned = true;
+    console.warn('[db] falling back to built-in content:', (error as Error).message);
+  }
+  return fallback;
 }
 
 export const parseJson = <T>(value: unknown, fallback: T): T => {

@@ -5,6 +5,7 @@ import { query } from '@/lib/db';
 import { getSettings, rowToSeo, SeoMeta } from '@/lib/data';
 import { parseJson } from '@/lib/db';
 import { resetSeo, saveSeo, saveSettingBlob } from '../../actions';
+import { focusPages } from '@/lib/focus-pages';
 import { metaFor, PAGE_META } from '@/lib/meta';
 
 export const metadata = { title: 'SEO & Sitemap' };
@@ -38,6 +39,7 @@ export default async function SeoAdmin({ searchParams }: Props) {
   const pages: Page[] = [
     ...STATIC,
     ...services.map(s => { const d = parseJson<{ nav?: string; metaTitle?: string; metaDescription?: string }>(s.data, {}); return { path: `/${s.slug}`, name: d.nav ?? s.slug, kind: 'Service', title: d.metaTitle ?? '', description: d.metaDescription ?? '' }; }),
+    ...focusPages.map(p => ({ path: `/${p.slug}`, name: p.nav, kind: p.kind === 'market' ? 'Country' : 'Offer', title: p.title, description: p.description })),
     ...posts.map(p => ({ path: `/blog/${p.slug}`, name: p.title, kind: 'Blog', title: p.seo_title || metaFor(`/blog/${p.slug}`)?.title || p.title, description: p.seo_description || metaFor(`/blog/${p.slug}`)?.description || p.excerpt })),
     ...legal.map(l => ({ path: `/${l.slug}`, name: l.title, kind: 'Legal', title: l.title, description: metaFor(`/${l.slug}`)?.description ?? '' })),
   ];

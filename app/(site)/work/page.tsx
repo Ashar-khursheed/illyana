@@ -21,14 +21,14 @@ export default async function WorkPage() {
     '@context': 'https://schema.org',
     '@type': 'CollectionPage',
     url: `${site.url}/work`,
-    name: 'Stores we’ve built, grown and run',
+    name: 'Stores, apps and platforms we’ve built, grown and run',
     mainEntity: { '@type': 'ItemList', itemListElement: work.map((w, i) => ({ '@type': 'ListItem', position: i + 1, name: w.client || w.title, description: w.title })) },
   }).replace(/</g, '\\u003c');
 
   return (
     <PageShell path="/work" className="pg pg--work">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: json }} />
-      <PageHero crumb="Work" eyebrow="Our work" title="Stores we’ve built," accent="grown and run." sub="From full store rebuilds to daily catalog work and marketing, here is the work led by our team for retailers in four countries.">
+      <PageHero crumb="Work" eyebrow="Our work" title="Stores and apps we’ve built," accent="grown and run." sub="From full store rebuilds and daily catalog work to mobile apps, web platforms and AI tools, here is the work led by our team.">
         <p className="wk-note mono reveal-up">Work led by our team.</p>
       </PageHero>
 
@@ -38,7 +38,7 @@ export default async function WorkPage() {
             <article key={w.client + w.title} className="wk-item" data-reveal>
               <div className="wk-item__shot">
                 {w.image
-                  ? <img src={w.image} alt={`${w.client} online store on desktop and mobile`} loading="lazy" />
+                  ? <img src={w.image} alt={`${w.client} website`} loading="lazy" />
                   : <div className="wk-item__ph" aria-hidden="true"><Flags codes={w.flags} className="wk-item__phflags" /><b>{w.client}</b></div>}
               </div>
               <div className="wk-item__body">
@@ -50,7 +50,7 @@ export default async function WorkPage() {
                 {w.result && <p className="wk-item__result">{w.result}</p>}
                 <div className="wk-item__links">
                   {w.caseStudy && <a href={`/case-studies#${w.caseStudy}`} className="btn btn--small">Read the case study <span className="arrow">→</span></a>}
-                  {w.url && <a href={w.url} target="_blank" rel="noopener noreferrer" className="wk-visit">Visit store →</a>}
+                  {w.url && <a href={w.url} target="_blank" rel="noopener noreferrer" className="wk-visit">Visit website →</a>}
                 </div>
               </div>
             </article>

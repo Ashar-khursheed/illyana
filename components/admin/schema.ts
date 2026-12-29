@@ -113,7 +113,7 @@ export const workSchema: Field[] = [
     { key: 'tags', label: 'Service tags', type: 'strings', itemLabel: 'tag' },
     { key: 'summary', label: 'Description (2–3 lines)', type: 'textarea' },
     { key: 'result', label: 'Result line (only real, verifiable numbers)', type: 'text' },
-    { key: 'url', label: 'Store URL (Visit store →)', type: 'url' }, { key: 'image', label: 'Screenshot URL (desktop + mobile)', type: 'url' },
+    { key: 'url', label: 'Website URL (Visit website →)', type: 'url' }, { key: 'image', label: 'Screenshot URL', type: 'url' },
     { key: 'caseStudy', label: 'Case study anchor', type: 'text', hint: 'e.g. chase-uk links to /case-studies#chase-uk' },
   ] },
 ];

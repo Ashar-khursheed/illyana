@@ -21,6 +21,9 @@ export type WorkItem = {
   caseStudy?: string;
 };
 
+/** Anchor of a project on /work, e.g. "quality-care-temps". */
+export const workId = (w: Pick<WorkItem, 'client'>) => w.client.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+
 export const defaultWork: WorkItem[] = [
   {
     client: 'Chase Department Stores UK',
@@ -111,14 +114,6 @@ export const defaultWork: WorkItem[] = [
     result: '', url: 'https://gwcustoms.shop/', image: '/work/gwcustoms.webp',
   },
   {
-    client: 'SHYRVON',
-    title: 'A streetwear store with an AI stylist.',
-    market: 'Pakistan', flags: 'PK', engagement: 'E-commerce website and AI assistant', category: 'Fashion',
-    tags: ['E-commerce website', 'AI stylist', 'Cash on delivery', 'WhatsApp order verification'],
-    summary: 'A streetwear store with category drops, size selection and quick add. An “Ask AI Stylist” assistant recommends outfits, and cash on delivery orders are confirmed on WhatsApp.',
-    result: '', url: '', image: '/work/shyrvon.webp',
-  },
-  {
     client: 'Chefni',
     title: 'Online ordering for a frozen food brand in Karachi.',
     market: 'Pakistan', flags: 'PK', engagement: 'Website and online ordering', category: 'Food',
@@ -132,23 +127,15 @@ export const defaultWork: WorkItem[] = [
     market: 'Canada', flags: '', engagement: 'Shopify development', category: 'Skincare devices',
     tags: ['Shopify development', 'Shopify theme', 'Store design', 'Shopify SEO'],
     summary: 'Shopify website design, development and SEO for a Canadian brand that sells anti-aging skincare devices.',
-    result: '', url: '', image: '',
+    result: '', url: 'https://www.evenskyn.com/', image: '/work/evenskyn.webp',
   },
   {
-    client: 'LMS App',
-    title: 'A learning app for Android and iOS.',
-    market: '', flags: '', engagement: 'Mobile app development', category: 'Education',
-    tags: ['Flutter', 'Firebase', 'Live classes', 'Quizzes and certificates', 'Offline downloads', 'Payment gateways'],
-    summary: 'A Flutter app where students buy courses, join live classes on Google Meet, Zoom or Jitsi, take quizzes, download lessons for offline use and earn certificates.',
-    result: '', url: '', image: '',
-  },
-  {
-    client: 'Uni Drugs',
-    title: 'A website for a local pharmacy.',
-    market: '', flags: '', engagement: 'Website development', category: 'Pharmacy',
-    tags: ['WordPress', 'Custom PHP', 'Prescription orders', 'Doctor appointments', 'Blog'],
-    summary: 'A pharmacy website where customers order prescriptions, book doctor appointments and read health articles, with free local delivery explained up front.',
-    result: '', url: '', image: '',
+    client: 'Unidrug Lebanon',
+    title: 'A B2B website for a commercial supply distributor.',
+    market: 'Lebanon', flags: '', engagement: 'Website development', category: 'Commercial supplies',
+    tags: ['Business website', 'Product catalog', 'Product search', 'Quote requests'],
+    summary: 'A website for a distributor of hygiene products, consumables and coffee systems in Lebanon. Business buyers can browse the catalog, search products and request a commercial quote.',
+    result: '', url: 'https://www.unidrug.com/', image: '/work/unidrug.webp',
   },
 ];
 

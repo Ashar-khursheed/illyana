@@ -519,3 +519,29 @@ html.js:not([data-currency]) .price { opacity: 0; animation: price-show .2s 3.5s
 .fp-cards { margin-top: 28px; }
 .fp-cards .lp-pain h3 { margin-top: 0; }
 .tlink { color: var(--accent); text-decoration: underline; text-underline-offset: 4px; }
+
+/* Home: projects */
+.wk-item { scroll-margin-top: 100px; }
+.hw__head { display: flex; justify-content: space-between; align-items: flex-end; gap: 24px; margin-bottom: 40px; }
+.hw__grid { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 32px 20px; }
+.hw__grid li { grid-column: span 2; }
+/* Rows of three; when the total doesn't divide by three, the first cards are wider so no card is left alone */
+.hw__grid li:first-child:nth-last-child(3n + 2), .hw__grid li:first-child:nth-last-child(3n + 2) + li,
+.hw__grid li:first-child:nth-last-child(3n + 4), .hw__grid li:first-child:nth-last-child(3n + 4) + li,
+.hw__grid li:first-child:nth-last-child(3n + 4) + li + li, .hw__grid li:first-child:nth-last-child(3n + 4) + li + li + li { grid-column: span 3; }
+.hw__card { display: block; }
+.hw__shot { display: block; aspect-ratio: 4 / 3; overflow: hidden; border-radius: 22px; border: 1px solid var(--line); background: #EEF5F1; margin-bottom: 16px; }
+.hw__shot img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: top; transition: transform .7s var(--ease); }
+.hw__card:hover .hw__shot img { transform: scale(1.04); }
+.hw__cat { color: var(--accent); font-size: 11px; }
+.hw__card h3 { font-size: 22px; font-weight: 600; letter-spacing: -.03em; line-height: 1.15; margin: 6px 0 4px; }
+.hw__card p { color: var(--muted); font-size: 14px; line-height: 1.5; }
+@media (max-width: 900px) {
+  .hw__head { flex-direction: column; align-items: flex-start; margin-bottom: 28px; }
+  .hw__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px 12px; }
+  .hw__grid li.hw__item { grid-column: auto !important; }
+  .hw__shot { border-radius: 14px; margin-bottom: 10px; }
+  .hw__card h3 { font-size: 16px; }
+  .hw__card p { font-size: 13px; }
+  .hw__cat { font-size: 10px; }
+}

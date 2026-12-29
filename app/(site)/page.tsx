@@ -9,11 +9,12 @@ import { ChatWidget } from '@/components/chat/ChatWidget';
 import { StructuredData } from '@/components/StructuredData';
 import { SiteFooter, SiteHeader } from '@/components/site/Chrome';
 import { ContactAside } from '@/components/landing/LandingPage';
-import { getHome, getServices, getSettings } from '@/lib/data';
+import { getHome, getServices, getSettings, getWork } from '@/lib/data';
 import { serviceMenu } from '@/lib/landings';
 import { pageMetadata } from '@/lib/seo';
 import { LOCATION_LINE } from '@/lib/site';
 import { PAGE_META } from '@/lib/meta';
+import { workId } from '@/lib/work-seed';
 
 const pad = (n: number) => String(n).padStart(2, '0');
 
@@ -24,7 +25,8 @@ export function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function Home() {
-  const [home, services, settings] = await Promise.all([getHome(), getServices(), getSettings()]);
+  const [home, services, settings, work] = await Promise.all([getHome(), getServices(), getSettings(), getWork()]);
+  const projects = work.filter(w => w.image);
   const menu = serviceMenu(services);
   const { hero, partnership } = home;
 
@@ -111,10 +113,35 @@ export default async function Home() {
           </div>
         </section>
 
+        {/* PROJECTS: every portfolio item that has a screenshot (Admin → Pages → Work) */}
+        {projects.length > 0 && (
+          <section className="hw section" id="work">
+            <div className="hw__head">
+              <div>
+                <p className="label mono" data-reveal>[ 04 ] Our work</p>
+                <h2 className="h2" data-reveal>Real projects,<br /><em className="serif">live today.</em></h2>
+              </div>
+              <a href="/work" className="btn btn--ghost" data-magnetic>See all projects <span className="arrow">→</span></a>
+            </div>
+            <ul className="hw__grid">
+              {projects.map(w => (
+                <li key={w.client} className="hw__item" data-reveal>
+                  <a href={`/work#${workId(w)}`} className="hw__card" data-cursor="View">
+                    <span className="hw__shot"><img src={w.image} alt={`${w.client} website`} width={1280} height={960} loading="lazy" /></span>
+                    <span className="hw__cat mono">{w.category}</span>
+                    <h3>{w.client}</h3>
+                    <p>{w.title}</p>
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
+
         {/* METHOD */}
         <section className="method section" id="method">
           <div className="method__head">
-            <p className="label mono">[ 04 ] How we work</p>
+            <p className="label mono">[ 05 ] How we work</p>
             <h2 className="h2">From first call to<br /><em className="serif">live business</em> — no surprises.</h2>
           </div>
           <div className="method__body">
@@ -134,7 +161,7 @@ export default async function Home() {
         {/* GUARANTEES */}
         <section className="guarantees section" id="guarantees">
           <div className="g__head">
-            <p className="label mono">[ 05 ] Why clients trust us</p>
+            <p className="label mono">[ 06 ] Why clients trust us</p>
             <h2 className="h2">Promises written<br />into <em className="serif">our terms.</em></h2>
             <p className="g__sub">Not marketing slogans. These come from our published <a href="/terms-of-service">Terms of Service</a> — read them before you sign.</p>
           </div>
@@ -160,7 +187,7 @@ export default async function Home() {
         {/* PARTNERSHIP */}
         <section className="partner section" id="partnership">
           <div className="pt-head">
-            <p className="label mono">[ 06 ] Partnership</p>
+            <p className="label mono">[ 07 ] Partnership</p>
             <h2 className="h2">{partnership.title}<br /><em className="serif">{partnership.accent}</em></h2>
             <p className="pt-lede">{partnership.lede}</p>
           </div>
@@ -214,7 +241,7 @@ export default async function Home() {
 
         {/* SECTORS */}
         <section className="sectors section" id="sectors">
-          <p className="label mono">[ 07 ] Who we work with</p>
+          <p className="label mono">[ 08 ] Who we work with</p>
           <ul className="sector-list">
             {home.sectors.map((s, i) => (
               <li key={s.title} data-cursor="View"><span className="mono">{pad(i + 1)}</span><h3>{s.title}</h3><p>{s.body}</p></li>
@@ -240,7 +267,7 @@ export default async function Home() {
         {/* FAQ */}
         <section className="faq section" id="faq">
           <div className="faq__head">
-            <p className="label mono">[ 08 ] Straight answers</p>
+            <p className="label mono">[ 09 ] Straight answers</p>
             <h2 className="h2">Questions,<br /><em className="serif">answered honestly.</em></h2>
           </div>
           <div className="faq__list">

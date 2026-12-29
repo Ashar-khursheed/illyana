@@ -4,7 +4,7 @@ import { PageHero, PageShell } from '@/components/site/PageShell';
 import { getWork } from '@/lib/data';
 import { pageMetadata } from '@/lib/seo';
 import { site } from '@/lib/site';
-import { platforms } from '@/lib/work-seed';
+import { platforms, workId } from '@/lib/work-seed';
 import { PAGE_META } from '@/lib/meta';
 
 export const revalidate = 3600;
@@ -35,7 +35,7 @@ export default async function WorkPage() {
       <section className="section wk-list">
         <div className="wk-cards">
           {work.map((w, i) => (
-            <article key={w.client + w.title} className="wk-item" data-reveal>
+            <article key={w.client + w.title} id={workId(w)} className="wk-item" data-reveal>
               <div className="wk-item__shot">
                 {w.image
                   ? <img src={w.image} alt={`${w.client} website`} loading="lazy" />

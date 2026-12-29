@@ -9,6 +9,10 @@
 .lp--marketing .lp-hero .btn--ghost::before { background: var(--bg); }
 .lp--marketing .lp-hero .btn--ghost:hover { color: var(--ink); }
 .lp--marketing .lp-hero .lp-h1 .serif { color: #5FD3A8; }
+/* Dark hero: light logo and menu until the header gets its own background (on scroll) or the mobile menu opens */
+html:not(.menu-open):has(.lp--marketing) .site-nav:not(.is-scrolled) { --ink: #F4F3EE; --muted: rgba(244,243,238,.62); color: var(--ink); }
+html:not(.menu-open):has(.lp--marketing) .site-nav:not(.is-scrolled) .sn-link:hover { background: rgba(244,243,238,.12); }
+html:has(.lp--marketing) .site-nav .sn-cta { --ink: #0E0E10; }
 
 /* ================= Hero visuals ================= */
 .hv { position: relative; height: clamp(360px, 42vw, 520px); }

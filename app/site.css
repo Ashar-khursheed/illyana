@@ -325,7 +325,7 @@
 @media (max-width: 960px) {
   .sn-links, .mega { display: none; }
   .site-nav .burger { display: block; }
-  .post__layout, .legal { grid-template-columns: 1fr; gap: 24px; }
+  .post__layout, .legal { grid-template-columns: minmax(0, 1fr); gap: 24px; }
   .post__toc, .legal__nav { position: static; }
   .post__toc { display: none; }
   .bl-feature, .ab-story__grid, .au-top { grid-template-columns: 1fr; }

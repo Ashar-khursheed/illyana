@@ -53,7 +53,8 @@ export function ContactForm({ source = 'Home page', kind = 'contact', preselect 
       ? { name: !get('name'), email: !/^\S+@\S+\.\S+$/.test(get('email')), website: !get('website'), goal: !get('goal') }
       : { name: !get('name'), email: !/^\S+@\S+\.\S+$/.test(get('email')), phone: get('phone').replace(/\D/g, '').length < 7, message: !get('message'), consent: !d.get('consent') };
     setInvalid(errors);
-    if (Object.values(errors).some(Boolean)) return;
+    const firstBad = Object.keys(errors).find(k => errors[k]);
+    if (firstBad) { e.currentTarget.querySelector<HTMLElement>(`[name="${firstBad}"]`)?.focus(); return; }
 
     const payload = {
       kind, source, 'came from': cameFrom, campaign, hp: get('hp'),
@@ -89,8 +90,8 @@ export function ContactForm({ source = 'Home page', kind = 'contact', preselect 
   const field = (name: string, label: string, opts: { type?: string; area?: boolean; required?: boolean } = {}) => (
     <div className={`field${invalid[name] ? ' is-invalid' : ''}`}>
       {opts.area
-        ? <textarea id={id(name)} name={name} rows={3} required={opts.required} placeholder=" " />
-        : <input id={id(name)} name={name} type={opts.type ?? 'text'} required={opts.required} placeholder=" " />}
+        ? <textarea id={id(name)} name={name} rows={3} required={opts.required} aria-invalid={!!invalid[name]} placeholder=" " />
+        : <input id={id(name)} name={name} type={opts.type ?? 'text'} required={opts.required} aria-invalid={!!invalid[name]} placeholder=" " />}
       <label htmlFor={id(name)}>{label}</label>
     </div>
   );
@@ -143,7 +144,7 @@ export function ContactForm({ source = 'Home page', kind = 'contact', preselect 
           {select('budget', 'Monthly budget', local(BUDGETS[region]))}
           {field('message', 'Message', { area: true, required: true })}
           <label className={`consent${invalid.consent ? ' is-invalid' : ''}`}>
-            <input type="checkbox" name="consent" value="yes" />
+            <input type="checkbox" name="consent" value="yes" aria-invalid={!!invalid.consent} />
             <span>I agree to the <a href="/privacy-policy">Privacy Policy</a></span>
           </label>
         </>

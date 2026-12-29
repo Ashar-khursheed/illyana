@@ -1,10 +1,8 @@
 'use client';
 
 import { ReactNode, RefObject, useEffect, useRef } from 'react';
-import gsap from 'gsap';
-import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import type { Landing, Variant } from '@/lib/landing-types';
-import { onDesktop } from '@/lib/motion';
+import { gsap, onDesktop } from '@/lib/motion';
 import { PriceFrom } from '../Region';
 
 type SceneCopy = Landing['scene'];
@@ -32,7 +30,6 @@ function useScene(ref: RefObject<HTMLElement | null>, scene: Scene, finals: Reco
   useEffect(() => onDesktop(() => {
     const el = ref.current;
     if (!el || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    gsap.registerPlugin(ScrollTrigger);
     const mm = gsap.matchMedia();
     const ctx = gsap.context(() => scene(mm, el), el);
     return () => { mm.revert(); ctx.revert(); };

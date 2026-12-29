@@ -23,7 +23,7 @@ const NOTES = [
 export default async function PricingPage() {
   const [catalog, services] = await Promise.all([getCatalog(), getServices()]);
   // Link each price to the service page that sells it first.
-  const pageFor = (id: string) => services.find(s => s.packages.some(p => p.id === id))?.slug;
+  const pageFor = (id: string) => services.find(s => s.packages.some(p => p.id === id));
   const offers = catalog.flatMap(c => [
     { '@type': 'Offer', name: c.name, description: c.includes, price: c.usd.min, priceCurrency: 'USD' },
     { '@type': 'Offer', name: c.name, description: c.includes, price: c.pkr.min, priceCurrency: 'PKR', eligibleRegion: 'PK' },
@@ -58,7 +58,7 @@ export default async function PricingPage() {
                   <Includes id={c.id} />
                   <div className="pr-card__cta">
                     <a href="/contact#contact" className="btn btn--small">Get a quote</a>
-                    {page && <a href={`/${page}`} className="pr-card__more">Details →</a>}
+                    {page && <a href={`/${page.slug}`} className="pr-card__more"><span className="sr-only">{page.nav} </span>Details →</a>}
                   </div>
                 </article>
               );

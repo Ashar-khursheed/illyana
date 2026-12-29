@@ -1,8 +1,9 @@
-import { getCatalog, getServices, getSettings } from '@/lib/data';
+import { getCatalog, getPublishedPosts, getServices, getSettings } from '@/lib/data';
 import { CatalogItem } from '@/lib/catalog';
 import { stats } from '@/lib/content';
 import type { Landing } from '@/lib/landing-types';
 import { site } from '@/lib/site';
+import { caseStudies } from '@/lib/work-seed';
 import { ContactForm } from '../ContactForm';
 import { Includes, Price } from '../Region';
 import { PageShell } from '../site/PageShell';
@@ -17,6 +18,13 @@ const MONTHLY_STATS = [
   { value: 30, unit: 'd', label: 'Written notice to cancel. Month-to-month, no lock-in' },
   { value: 4, unit: 'h', label: 'Target first response on business days' },
 ];
+
+/** Blog guides that belong to a service. */
+const GUIDES: Record<string, string> = {
+  'shopify-store-development': 'shopify-store-launch-checklist',
+  'free-store-audit': 'shopify-store-launch-checklist',
+  'ai-agents-chatbots': 'whatsapp-ai-chatbot-for-ecommerce',
+};
 
 function LandingSchema({ l, items }: { l: Landing; items: CatalogItem[] }) {
   const url = `${site.url}/${l.slug}`;
@@ -62,7 +70,13 @@ function LandingSchema({ l, items }: { l: Landing; items: CatalogItem[] }) {
 }
 
 export async function LandingPage({ l }: { l: Landing }) {
-  const [catalog, settings, services] = await Promise.all([getCatalog(), getSettings(), getServices()]);
+  const [catalog, settings, services, posts] = await Promise.all([getCatalog(), getSettings(), getServices(), getPublishedPosts()]);
+  // Real projects that used this service, then its guide.
+  const guide = posts.find(p => p.slug === GUIDES[l.slug]);
+  const proof = [
+    ...caseStudies.filter(c => c.services.some(s => s.href === `/${l.slug}`)).slice(0, 3).map(c => ({ href: `/case-studies#${c.id}`, title: c.client, text: c.heading })),
+    ...(guide ? [{ href: `/blog/${guide.slug}`, title: 'Free guide', text: guide.title }] : []),
+  ];
   const related = (l.related ?? []).map(s => services.find(x => x.slug === s) ?? (s === 'ai-automation' ? { slug: s, nav: 'AI & Automation', short: 'All our AI services in one place' } : null)).filter(Boolean) as { slug: string; nav: string; short: string }[];
   const ctaLabel = l.cta.button ?? 'Get my free plan';
   const packs = l.packages.map(p => ({ ...p, item: catalog.find(c => c.id === p.id) })).filter(p => p.item) as (Landing['packages'][number] & { item: CatalogItem })[];
@@ -75,8 +89,11 @@ export async function LandingPage({ l }: { l: Landing }) {
       <section className="lp-hero">
         <div className="lp-hero__copy">
           <nav className="lp-crumbs mono reveal-up" aria-label="Breadcrumb"><a href="/">Home</a> / <a href="/services">Services</a> / <span>{l.nav}</span></nav>
-          <p className="eyebrow mono reveal-up"><span className="tick" />{l.eyebrow}</p>
-          <h1 className="lp-h1 reveal-up">{l.h1} <em className="serif">{l.h1Accent}</em></h1>
+          {/* The service name is part of the H1, so the main heading says what the page sells. */}
+          <h1 className="lp-title">
+            <span className="eyebrow mono reveal-up"><span className="tick" />{l.eyebrow}</span>{' '}
+            <span className="lp-h1 reveal-up">{l.h1} <em className="serif">{l.h1Accent}</em></span>
+          </h1>
           <p className="lp-sub reveal-up">{l.sub}</p>
           <div className="hero__ctas reveal-up">
             <a href="#contact" className="btn" data-magnetic>{ctaLabel} <span className="arrow">→</span></a>
@@ -252,6 +269,21 @@ export async function LandingPage({ l }: { l: Landing }) {
           ))}
         </div>
       </section>
+
+      {/* PROOF */}
+      {proof.length > 0 && (
+        <section className="section lp-related">
+          <p className="label mono" data-reveal>Real work</p>
+          <h2 className="h2 lp-h2s" data-reveal>See it <em className="serif">in practice.</em></h2>
+          <div className="lp-related__grid">
+            {proof.map(p => (
+              <a key={p.href} href={p.href} className="lp-related__card" data-reveal>
+                <b>{p.title}</b><span>{p.text}</span><i aria-hidden="true">→</i>
+              </a>
+            ))}
+          </div>
+        </section>
+      )}
 
       {/* RELATED */}
       {related.length > 0 && (

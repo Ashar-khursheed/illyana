@@ -1,15 +1,11 @@
 'use client';
 
 import { useEffect } from 'react';
-import gsap from 'gsap';
-import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import Lenis from 'lenis';
-import { onDesktop } from '@/lib/motion';
+import { gsap, Lenis, onDesktop, ScrollTrigger } from '@/lib/motion';
 
 /** Desktop only. Lightweight motion for inner pages: smooth scroll, hero intro, scroll reveals, plan rail, magnetic CTAs. */
 export function LandingFx() {
   useEffect(() => onDesktop(() => {
-    gsap.registerPlugin(ScrollTrigger);
     const root = document.documentElement;
     document.body.classList.remove('is-loading');
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) { root.classList.remove('js'); return; }

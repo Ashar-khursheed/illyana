@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useRef } from 'react';
-import { onDesktop } from '@/lib/motion';
+import { onWide } from '@/lib/motion';
 
 /** The same grid at rest, with no loop or listeners. */
 function drawStill(canvas: HTMLCanvasElement) {
@@ -19,7 +19,7 @@ function drawStill(canvas: HTMLCanvasElement) {
 export function HeroField() {
   const ref = useRef<HTMLCanvasElement>(null);
 
-  useEffect(() => onDesktop(() => {
+  useEffect(() => onWide(() => {
     const canvas = ref.current!;
     const ctx = canvas.getContext('2d')!;
     const hero = canvas.parentElement!;

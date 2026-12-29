@@ -507,3 +507,10 @@
 /* Prices wait for the visitor's country (components/Region.tsx); shown anyway after 3.5s */
 @keyframes price-show { to { opacity: 1; } }
 html.js:not([data-currency]) .price { opacity: 0; animation: price-show .2s 3.5s forwards; }
+
+/* Service page H1: small service name above the big line */
+.lp-title { font: inherit; }
+.lp-title .lp-h1 { display: block; }
+
+/* Read by screen readers and search engines, not shown */
+.sr-only { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }

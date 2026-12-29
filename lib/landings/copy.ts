@@ -65,6 +65,7 @@ export const copy: Record<string, Partial<Landing>> = {
 
   'seo-services': {
     keyword: 'SEO services',
+    eyebrow: 'E-commerce & Shopify SEO services',
     h1: 'Get found by buyers,',
     h1Accent: 'not just visitors.',
     sub: 'Our SEO services fix what stops Google from ranking your site, target the keywords your customers search, and build content and links that keep traffic growing month after month.',
@@ -86,8 +87,11 @@ export const copy: Record<string, Partial<Landing>> = {
     faqs: [
       { q: 'How long does SEO take?', a: 'Most sites see early movement in 2–3 months and stronger results in 4–6 months.' },
       { q: 'Do you guarantee first position on Google?', a: 'No honest SEO company can. We guarantee the work, the reporting and clear progress.' },
-      { q: 'Do you do SEO for Shopify stores?', a: 'Yes, Shopify SEO is one of our specialties.' },
+      { q: 'Do you do SEO for Shopify stores?', a: 'Yes, Shopify SEO is one of our specialties. We work on collection and product pages, filters and duplicate URLs, product schema, internal links and store speed, and we make the fixes inside your store ourselves.' },
       { q: 'Is there a long contract?', a: 'No long contract. It’s month-to-month with no lock-in: cancel with 30 days’ written notice. SEO usually needs 3–6 months to show strong results, so we recommend giving it that time.' },
+    ],
+    notes: [
+      { title: 'Shopify SEO', body: 'For Shopify stores we optimise collection and product pages, clean up filters and duplicate URLs, add product schema and improve theme speed.', href: '/shopify-store-development', link: 'Shopify store development' },
     ],
     related: ['google-ads-management', 'content-creative', 'product-listing-catalog-management', 'shopify-store-development'],
     cta: { title: 'Get a free SEO audit.', sub: 'We check your site and send the fixes that will move rankings and sales first.', button: 'Get a free SEO audit' },

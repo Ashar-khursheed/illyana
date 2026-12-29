@@ -54,6 +54,11 @@ export const getServices = cache(() => safeRead<Landing[]>(async () => {
   const rows = await query('SELECT slug, grp, data FROM services WHERE published = 1 ORDER BY sort, slug');
   return rows.length ? rows.map(rowToLanding) : seedLandings;
 }, seedLandings));
+/** When each service page's content last changed, for the sitemap. */
+export const getServiceDates = cache(() => safeRead<Record<string, string>>(async () => {
+  const rows = await query('SELECT slug, updated_at FROM services');
+  return Object.fromEntries(rows.map(r => [r.slug, iso(r.updated_at)]));
+}, {}));
 export const getService = async (slug: string) => (await getServices()).find(s => s.slug === slug);
 
 // ---------- price catalog ----------

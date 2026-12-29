@@ -1,18 +1,15 @@
 'use client';
 
 import { useEffect } from 'react';
-import gsap from 'gsap';
-import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import Lenis from 'lenis';
-import { onDesktop } from '@/lib/motion';
+import type LenisType from 'lenis';
+import { gsap, Lenis, onDesktop, ScrollTrigger } from '@/lib/motion';
 
-let lenisInstance: Lenis | null = null;
+let lenisInstance: LenisType | null = null;
 export const getLenis = () => lenisInstance;
 
 /** Desktop only. Runs every page-level animation: loader, smooth scroll, scroll scenes, cursor and magnetic hovers. */
 export function Experience() {
   useEffect(() => onDesktop(() => {
-    gsap.registerPlugin(ScrollTrigger);
     const root = document.documentElement;
     const body = document.body;
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;

@@ -35,9 +35,9 @@ export async function generateMetadata(): Promise<Metadata> {
       follow: true,
       googleBot: { index: true, follow: true, 'max-image-preview': 'large', 'max-snippet': -1, 'max-video-preview': -1 },
     },
-    // Search Console / Bing Webmaster verification codes are set in Admin → SEO.
+    // Search Console / Bing Webmaster verification codes can be set in Admin → SEO; the Google default is our own property.
     verification: {
-      google: settings.verification.google || undefined,
+      google: settings.verification.google || 'XMHPSoiKOfochq2zABoo5aE6hNR0N_9yYg79v9dRj80',
       other: settings.verification.bing ? { 'msvalidate.01': settings.verification.bing } : undefined,
     },
     icons: {
